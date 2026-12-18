@@ -7,6 +7,8 @@
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "TZ=UTC vitest run && TZ=America/New_York vitest run",
+    "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -26,6 +28,7 @@
     "prettier": "3.10.3",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
