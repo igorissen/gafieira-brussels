@@ -23,6 +23,7 @@ npm run dev     # local development
 npm run build   # static export into out/
 npm run lint    # ESLint
 npm run typecheck
+npm test        # Vitest, under TZ=UTC and TZ=America/New_York
 npm run format  # Prettier, write
 ```
 
@@ -36,7 +37,7 @@ npm run format  # Prettier, write
 | `lib/`          | Pure logic and build helpers.                                                                                                                                       |
 | `medias/`       | Raw prototype assets, copied verbatim. Not yet processed; the media pipeline will restructure them under `media/src/`.                                              |
 | `public/media/` | Generated media output, produced during the build.                                                                                                                  |
-| `docs/`         | Runbooks. Decision records arrive with the build slices.                                                                                                            |
+| `docs/`         | Runbooks and decision records (`docs/30_Decisions/`).                                                                                                               |
 | `scripts/`      | Repository scripts, including the cutover checks.                                                                                                                   |
 
 ## Deploy
