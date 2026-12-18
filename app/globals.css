@@ -1,1 +1,138 @@
 @import "tailwindcss";
+
+/*
+ * The only token file. `static` makes Tailwind emit every token below, not just
+ * the ones a utility happens to use, so CSS Modules can read `var(--color-*)`
+ * and friends even when no utility touches them.
+ */
+@theme static {
+  /* palette: start from nothing, then only the prototype's role names */
+  --color-*: initial;
+  --color-canvas: oklch(0.9495 0.014 88.68);
+  --color-surface: oklch(0.9735 0.0139 88.68);
+  --color-ink: oklch(0.2822 0.1124 -83.57);
+  --color-muted: oklch(0.4696 0.0208 -70.9);
+  --color-line: oklch(0.8863 0.0241 88.24);
+  --color-accent: oklch(0.6968 0.1897 30.39);
+  --color-accent-strong: oklch(0.633 0.18 30.39);
+  --color-accent-deep: oklch(0.585 0.172 30.39);
+  --color-navy: var(--color-ink); /* role alias */
+  --color-cream: var(--color-canvas); /* role alias */
+  --color-cream-soft: oklch(0.9495 0.014 88.68 / 0.72);
+  --color-cream-line: oklch(0.9495 0.014 88.68 / 0.28);
+
+  /* shape */
+  --radius-card: 20px;
+  --radius-panel: 16px;
+  --shadow-card: 0 22px 44px -26px oklch(0.2822 0.1124 -83.57 / 0.35);
+
+  /* layout */
+  --spacing-gutter: 20px;
+  --spacing-section: clamp(4rem, 9vw, 6.5rem);
+  --spacing-header: 72px;
+  --container-site: 1160px;
+
+  /*
+   * Breakpoints: the prototype's four, and nothing else. `sm:` is 720px and
+   * `md:` is 820px here — not Tailwind's stock 640/768.
+   */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 26.25rem; /* 420px */
+  --breakpoint-sm: 45rem; /* 720px */
+  --breakpoint-md: 51.25rem; /* 820px */
+  --breakpoint-lg: 64rem; /* 1024px */
+
+  /* fluid display type; body and incidental sizes stay utilities */
+  --text-hero: clamp(2.5rem, 7vw, 4.4rem);
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.015em;
+  --text-hero-sub: clamp(1.25rem, 2.6vw, 1.85rem);
+  --text-hero-sub--line-height: 1.3;
+  --text-h2: clamp(1.9rem, 4.4vw, 2.85rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.01em;
+  --text-name: clamp(1.5rem, 3vw, 2rem);
+  --text-name--line-height: 1.15;
+
+  /* motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Families only: they reference the variables `next/font` sets on <html>. */
+@theme inline {
+  --font-display: var(--font-spectral), Georgia, serif;
+  --font-body:
+    var(--font-work-sans), system-ui, -apple-system, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--spacing-header) + 12px);
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /*
+   * Reveal. The `js` marker on <html> and the observer that adds
+   * `is-revealed` land with the app shell; with JavaScript off the browser
+   * never gets the marker, so content stays visible.
+   */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.55s var(--ease-out-expo) var(--d, 0ms),
+      transform 0.55s var(--ease-out-expo) var(--d, 0ms);
+  }
+
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media print {
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* The prototype's `min(1160px, 100% - 2 * gutter)`, written exactly once. */
+@utility container-site {
+  width: min(1160px, 100% - 2 * var(--spacing-gutter));
+  margin-inline: auto;
+}

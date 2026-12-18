@@ -1,3 +1,4 @@
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata = {
@@ -10,24 +11,34 @@ export const metadata = {
 // to a path that matches no route.
 export default function GlobalNotFound() {
   return (
-    <html lang="fr">
+    <html lang="fr" className={fontVariables}>
       <body>
-        <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 p-6">
+        <main className="container-site flex min-h-dvh flex-col justify-center gap-10 py-section">
           <div lang="fr">
-            <h1 className="text-2xl font-semibold">Page introuvable</h1>
-            <p>
+            <h1 className="font-display text-h2 font-medium text-ink">
+              Page introuvable
+            </h1>
+            <p className="mt-3 text-muted">
               Cette page n’existe pas.{" "}
-              <a className="underline" href="/">
+              <a
+                className="font-semibold text-accent-strong underline"
+                href="/"
+              >
                 Retour à l’accueil
               </a>
               .
             </p>
           </div>
           <div lang="en">
-            <h2 className="text-2xl font-semibold">Page not found</h2>
-            <p>
+            <h2 className="font-display text-h2 font-medium text-ink">
+              Page not found
+            </h2>
+            <p className="mt-3 text-muted">
               This page does not exist.{" "}
-              <a className="underline" href="/en/">
+              <a
+                className="font-semibold text-accent-strong underline"
+                href="/en/"
+              >
                 Go to the English home page
               </a>
               .
