@@ -2,12 +2,13 @@
  * MediaBackdrop (#9): the shared absolutely-filled image + scrim pair used
  * by both Hero and Contact. The image fill and the scrim positioning are
  * shared; each section picks its gradient variant. The hero variant ships
- * with slice 5 (#19); the contact variant lands with slice 10 (#24).
+ * with slice 5 (#19); the contact variant and the channel-button colour
+ * inheritance land with slice 10 (#24).
  *
- * Raw CSS on purpose (#9): gradients and absolute filling are what
- * utilities cannot express. Colours read the theme variables; the navy
- * stops are written as oklch with alpha, the same substitution
- * SiteHeader.module.css makes for the header scrim.
+ * Raw CSS on purpose (#9): gradients, absolute filling and child colour
+ * inheritance are what utilities cannot express. Colours read the theme
+ * variables; the navy stops are written as oklch with alpha, the same
+ * substitution SiteHeader.module.css makes for the header scrim.
  */
 
 .img {
@@ -33,4 +34,35 @@
     oklch(0.2822 0.1124 -83.57 / 0.22) 72%,
     oklch(0.2822 0.1124 -83.57 / 0.3) 100%
   );
+}
+
+/* The prototype's contact scrim (#24): navy, strongest at the bottom edge,
+   with the prototype's alphas over the theme navy, as .scrimHero. */
+.scrimContact {
+  background: linear-gradient(
+    to top,
+    oklch(0.2822 0.1124 -83.57 / 0.88) 0%,
+    oklch(0.2822 0.1124 -83.57 / 0.74) 45%,
+    oklch(0.2822 0.1124 -83.57 / 0.62) 100%
+  );
+}
+
+/*
+ * The contact section's channel buttons (#24): the prototype's
+ * `.contact .btn--secondary` override — cream label and hairline on the navy
+ * section, inverting to a cream fill with a navy label on hover. Child colour
+ * inheritance (#9's module rule): Button's secondary variant ships ink-based
+ * utilities, and Tailwind emits same-property utilities in alphabetical
+ * order, so `text-ink` beats any `text-cream` passed through className. This
+ * module is unlayered, so the child selector wins over the utilities layer.
+ */
+.channelButtons a {
+  color: var(--color-cream);
+  border-color: oklch(0.9495 0.014 88.68 / 0.5);
+}
+
+.channelButtons a:hover {
+  background-color: var(--color-cream);
+  border-color: var(--color-cream);
+  color: var(--color-navy);
 }
