@@ -129,6 +129,19 @@
       transform: none;
     }
   }
+
+  /*
+   * The seasonal opt-out (#6): visibility is CSS-driven off
+   * html[data-season], which only the seasonal slice sets — so the control
+   * is hidden until then, and never toggled via a `hidden` attribute (no
+   * hydration mismatch; a no-JS visitor never sees it). The seasonal slice
+   * adds the matching `html[data-season="summer"] [data-optout] {
+   * display: flex; }` rule. No display utility may sit on the element
+   * itself: the utilities layer outranks this base-layer rule.
+   */
+  [data-optout] {
+    display: none;
+  }
 }
 
 /* The prototype's `min(1160px, 100% - 2 * gutter)`, written exactly once. */
