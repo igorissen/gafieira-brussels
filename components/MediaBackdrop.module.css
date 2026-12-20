@@ -1,0 +1,36 @@
+/*
+ * MediaBackdrop (#9): the shared absolutely-filled image + scrim pair used
+ * by both Hero and Contact. The image fill and the scrim positioning are
+ * shared; each section picks its gradient variant. The hero variant ships
+ * with slice 5 (#19); the contact variant lands with slice 10 (#24).
+ *
+ * Raw CSS on purpose (#9): gradients and absolute filling are what
+ * utilities cannot express. Colours read the theme variables; the navy
+ * stops are written as oklch with alpha, the same substitution
+ * SiteHeader.module.css makes for the header scrim.
+ */
+
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+}
+
+/* The prototype's hero scrim: navy, strongest at the bottom edge. */
+.scrimHero {
+  background: linear-gradient(
+    to top,
+    oklch(0.2822 0.1124 -83.57 / 0.78) 0%,
+    oklch(0.2822 0.1124 -83.57 / 0.42) 38%,
+    oklch(0.2822 0.1124 -83.57 / 0.22) 72%,
+    oklch(0.2822 0.1124 -83.57 / 0.3) 100%
+  );
+}
