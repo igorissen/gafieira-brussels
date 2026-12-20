@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { collectConsoleErrors } from "./console";
 
 /*
  * The shell smoke (#18), growing with each slice (#14). Both locales, both
@@ -35,11 +36,7 @@ for (const locale of LOCALES) {
     test("renders the header, nav and footer with a clean console", async ({
       page,
     }) => {
-      const errors: string[] = [];
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
-      });
-      page.on("pageerror", (error) => errors.push(String(error)));
+      const errors = collectConsoleErrors(page);
 
       const response = await page.goto(locale.path);
       expect(response?.status()).toBe(200);

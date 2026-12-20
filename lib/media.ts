@@ -39,3 +39,11 @@ export function variantsOf(
 /** Top-level manifest entries for the video (with poster) and the OG image. */
 export const video = manifest.video;
 export const og = manifest.og;
+
+/**
+ * The MP4's intrinsic dimensions (720×1280, #8). sharp cannot probe video
+ * and ffprobe is not part of the build (#17), so the dims are committed
+ * here as data; the poster entry carries the same 720×1280 frame. The
+ * video island (#20) puts them on the <video> element.
+ */
+export const videoDimensions = { width: 720, height: 1280 } as const;
