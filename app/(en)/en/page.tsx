@@ -1,3 +1,4 @@
+import { Contact } from "../../../components/Contact";
 import { Danse } from "../../../components/Danse";
 import { Dates } from "../../../components/Dates";
 import { Hero } from "../../../components/Hero";
@@ -12,6 +13,7 @@ export default function EnglishHomePage() {
       <Professeur locale="en" />
       <Lieux locale="en" />
       <Dates locale="en" />
+      <Contact locale="en" />
     </main>
   );
 }
