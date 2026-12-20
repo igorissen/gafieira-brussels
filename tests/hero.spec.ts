@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { collectConsoleErrors } from "./console";
 
 /*
  * The hero smoke (#19), growing the shell smoke (#18) per #14. Both
@@ -46,11 +47,7 @@ for (const locale of LOCALES) {
     test("renders the backdrop and display copy with a clean console", async ({
       page,
     }) => {
-      const errors: string[] = [];
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
-      });
-      page.on("pageerror", (error) => errors.push(String(error)));
+      const errors = collectConsoleErrors(page);
 
       await page.goto(locale.path);
 
