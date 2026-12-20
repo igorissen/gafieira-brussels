@@ -10,8 +10,8 @@
  * Re-baselined in the app-shell slice (#18): the JS fail line is the measured
  * value + 20 KB and the warn line sits at the measured value, so any growth
  * warns and 20 KB of growth fails the PR. CSS keeps #11's fixed 30 KiB gzip
- * ceiling. The inline seasonal script's 2 KB rule lands with the seasonal
- * slice, when that script exists.
+ * ceiling. The inline seasonal script's 2 KB raw-byte rule (#6, #25) is
+ * checked separately below — it is inline, so gzip is irrelevant.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,6 +23,7 @@ const BUDGETS_FILE = join(ROOT, "budgets.json");
 
 const JS_SLACK = 20 * 1024; // measured + 20 KB fails (#11, re-baselined in #18)
 const CSS_CEILING = 30 * 1024; // fixed 30 KiB gzip (#11)
+const INLINE_SEASON_CEILING = 2048; // 2 KB raw bytes (#6, #25)
 
 const ROUTES = {
   "/": "index.html",
@@ -56,6 +57,16 @@ function stylesheetHrefs(html) {
   return hrefs;
 }
 
+/** Extract the raw byte length of the inline seasonal script (#6, #25). */
+function inlineSeasonBytes(html) {
+  const match =
+    /<script\b[^>]*\bdata-season-script\b[^>]*>([\s\S]*?)<\/script>/i.exec(
+      html,
+    );
+  if (!match) return 0;
+  return new TextEncoder().encode(match[1]).length;
+}
+
 async function gzipBytesOf(urls) {
   let total = 0;
   const seen = new Set();
@@ -83,6 +94,7 @@ for (const [route, file] of Object.entries(ROUTES)) {
   measured[route] = {
     jsGzipBytes: await gzipBytesOf(scriptSources(html)),
     cssGzipBytes: await gzipBytesOf(stylesheetHrefs(html)),
+    inlineSeasonBytes: inlineSeasonBytes(html),
   };
 }
 
@@ -94,7 +106,7 @@ if (update) {
       "warn above the measured value, fail above measured + 20 KB. " +
       "CSS per route, gzip: fail above the fixed 30 KiB ceiling. " +
       "Raise a number only in a PR that states why in this file's history. " +
-      "The inline seasonal script's 2 KB rule lands with the seasonal slice.",
+      "The inline seasonal script (#6, #25) has a fixed 2 KB raw-byte ceiling.",
     routes: {},
   };
   for (const [route, values] of Object.entries(measured)) {
@@ -107,6 +119,10 @@ if (update) {
       cssGzipBytes: {
         measured: values.cssGzipBytes,
         fail: CSS_CEILING,
+      },
+      inlineSeasonBytes: {
+        measured: values.inlineSeasonBytes,
+        fail: INLINE_SEASON_CEILING,
       },
     };
   }
@@ -125,6 +141,7 @@ for (const [route, values] of Object.entries(measured)) {
   }
   for (const [kind, limits] of Object.entries(entry)) {
     const actual = values[kind];
+    if (actual === undefined) continue;
     const status =
       actual > limits.fail
         ? "FAIL"
@@ -134,7 +151,7 @@ for (const [route, values] of Object.entries(measured)) {
     if (status === "FAIL") failed = true;
     const mark = status === "FAIL" ? "✗" : status === "warn" ? "!" : "✓";
     console.log(
-      `${mark} ${route} ${kind}: ${actual} B gzip (measured ${limits.measured}, warn ${limits.warn ?? "-"}, fail ${limits.fail})`,
+      `${mark} ${route} ${kind}: ${actual} B ${kind === "inlineSeasonBytes" ? "raw" : "gzip"} (measured ${limits.measured}, warn ${limits.warn ?? "-"}, fail ${limits.fail})`,
     );
   }
 }

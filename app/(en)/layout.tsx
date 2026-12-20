@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Footer } from "../../components/Footer";
 import { JsonLd } from "../../components/JsonLd";
 import { RevealProvider } from "../../components/RevealProvider";
+import { SeasonScript } from "../../components/SeasonScript";
 import { SiteHeader } from "../../components/SiteHeader";
 import { getDictionary } from "../../content/dictionary";
 import { NAV_SECTION_IDS } from "../../content/links";
@@ -103,6 +104,8 @@ export default function EnglishRootLayout({
         <Footer locale={locale} />
         <RevealProvider />
         <JsonLd locale={locale} />
+        {/* See the FR layout for why this is last in <body>. */}
+        <SeasonScript locale={locale} />
       </body>
     </html>
   );
