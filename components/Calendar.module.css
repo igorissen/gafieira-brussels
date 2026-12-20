@@ -1,0 +1,127 @@
+/*
+ * Calendar (#9's third and final CSS module, built in #23): the month-grid
+ * day cells and their session-state styling. The grid layout, the
+ * aspect-ratio day cells and the GC day's two pseudo-element dots are what
+ * utilities cannot express cleanly — everything else (toolbar, legend,
+ * month card chrome, typography) stays in the component as utilities.
+ *
+ * Colours read the theme variables; the prototype's `--navy`, `--accent`,
+ * `--cream`, `--fg`, `--muted`, `--border`, `--surface` map to the token
+ * names in globals.css.
+ */
+
+/* The month card: border, radius, surface background, padding. */
+.month {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  padding: 1.1rem 1.2rem 1.25rem;
+}
+
+.monthName {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  margin: 0 0 0.85rem;
+}
+
+.year {
+  color: var(--color-muted);
+  font-weight: 400;
+  font-size: 0.9em;
+}
+
+/* The weekday header row: seven equal columns above the grid. */
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 0.4rem;
+}
+
+.weekdays span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  text-align: center;
+  padding: 0.15rem 0;
+}
+
+/* The day grid: seven equal columns, 5px gap, square cells. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+/* Base day cell: square, centred number, muted, tabular figures. */
+.day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--color-muted);
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leading blanks before the 1st: no background, no content. */
+.dayBlank {
+  background: none;
+}
+
+/*
+ * A class day at The Sister: solid navy, cream number.
+ * The prototype's `.cal__day--class` (without the `--gc` modifier).
+ */
+.dayClass {
+  position: relative;
+  background: var(--color-navy);
+  color: var(--color-cream);
+  font-weight: 600;
+}
+
+/*
+ * A class day at GC de Maalbeek: transparent background, ink number, with
+ * two dots — navy top-right (débutant), accent bottom-right (intermédiaire).
+ * The prototype's `.cal__day--gc` pseudo-elements.
+ */
+.dayGc {
+  position: relative;
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.dayGc::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-navy);
+}
+
+.dayGc::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* A practice day at The Sister: solid accent, navy number. */
+.dayPractice {
+  background: var(--color-accent);
+  color: var(--color-navy);
+  font-weight: 600;
+}
