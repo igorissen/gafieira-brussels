@@ -7,7 +7,11 @@ export const en = {
   menuAriaLabel: "Menu",
   localeToggle: {
     label: "FR",
-    ariaLabel: "Version française",
+    // WCAG 2.5.3 Label in Name (the axe gate wired in #26): the accessible
+    // name must contain the visible label as a word, so voice-control users
+    // can say "FR" to target the link. Parentheticals would be stripped by
+    // axe's tokenizer, hence the dash form.
+    ariaLabel: "FR — Version française",
   },
   nav: {
     danse: "The dance",

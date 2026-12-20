@@ -32,7 +32,7 @@ export function Danse({ locale }: { readonly locale: Locale }) {
       <div className="container-site">
         <p
           data-reveal
-          className="m-0 mb-[1rem] flex items-center gap-[0.6rem] text-[0.8rem] font-semibold tracking-[0.16em] text-accent uppercase before:h-[10px] before:w-[10px] before:flex-none before:rounded-[2px] before:bg-accent before:content-['']"
+          className="m-0 mb-[1rem] flex items-center gap-[0.6rem] text-[0.8rem] font-semibold tracking-[0.16em] text-accent-text uppercase before:h-[10px] before:w-[10px] before:flex-none before:rounded-[2px] before:bg-accent before:content-['']"
         >
           {dict.danse.eyebrow}
         </p>

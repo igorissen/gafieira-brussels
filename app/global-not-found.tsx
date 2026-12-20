@@ -22,10 +22,7 @@ export default function GlobalNotFound() {
             </h1>
             <p className="mt-3 text-muted">
               Cette page n’existe pas.{" "}
-              <a
-                className="font-semibold text-accent-strong underline"
-                href="/"
-              >
+              <a className="font-semibold text-accent-text underline" href="/">
                 Retour à l’accueil
               </a>
               .
@@ -38,7 +35,7 @@ export default function GlobalNotFound() {
             <p className="mt-3 text-muted">
               This page does not exist.{" "}
               <a
-                className="font-semibold text-accent-strong underline"
+                className="font-semibold text-accent-text underline"
                 href="/en/"
               >
                 Go to the English home page

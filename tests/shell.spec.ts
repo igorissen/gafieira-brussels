@@ -13,14 +13,14 @@ const LOCALES = [
     path: "/",
     lang: "fr-BE",
     otherPath: "/en/",
-    toggleAriaLabel: "English version",
+    toggleAriaLabel: "EN — English version",
     canonical: "https://gafieira.brussels/",
   },
   {
     path: "/en/",
     lang: "en",
     otherPath: "/",
-    toggleAriaLabel: "Version française",
+    toggleAriaLabel: "FR — Version française",
     canonical: "https://gafieira.brussels/en/",
   },
 ] as const;
