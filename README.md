@@ -9,8 +9,9 @@ site. There is no Node runtime, no middleware and no request-time work.
 
 ## Status
 
-Scaffold. The shell, the design system, the content model and the media
-pipeline land in separate build slices. The decisions this repository
+Build in progress, slice by slice behind one PR each. The design system, the
+content model, the media pipeline and the app shell (metadata, header, footer,
+reveal, CI) have landed; the sections follow. The decisions this repository
 implements are recorded on the migration map:
 
 **https://github.com/igorissen/gafieira-brussels-website/issues/1**
@@ -24,6 +25,7 @@ npm run build   # static export into out/
 npm run lint    # ESLint
 npm run typecheck
 npm test        # Vitest, under TZ=UTC and TZ=America/New_York
+npm run test:e2e # Playwright against the exported out/ (build first)
 npm run format  # Prettier, write
 ```
 
@@ -31,14 +33,16 @@ npm run format  # Prettier, write
 
 | Path            | Contents                                                                                                                                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `app/`          | App Router routes. `app/(fr)/` serves `/`, `app/(en)/en/` serves `/en/`; each route group has its own root layout so `<html lang>` is correct in the exported HTML.                                                                        |
-| `components/`   | Shared React components.                                                                                                                                                                                                                   |
+| `app/`          | App Router routes. `app/(fr)/` serves `/`, `app/(en)/en/` serves `/en/`; each route group has its own root layout so `<html lang>` is correct in the exported HTML. `sitemap.ts`, `robots.ts` and the icons live at the root.              |
+| `components/`   | Shared React components; the client islands (`SiteHeader`, `LocaleLink`, `RevealProvider`) take copy as props so no dictionary ships to the client.                                                                                        |
 | `content/`      | Typed content and dictionaries.                                                                                                                                                                                                            |
 | `lib/`          | Pure logic and build helpers.                                                                                                                                                                                                              |
 | `media/`        | Media sources under `media/src/<class>/<kebab-slug>` (committed) and the generated, committed `media/manifest.json`. Variants are gitignored and emitted to `public/media/` by `scripts/media.mjs`, which runs on `prebuild` and `predev`. |
 | `public/media/` | Generated media output, produced during the build.                                                                                                                                                                                         |
+| `tests/`        | Playwright specs — the browser gate over the exported `out/`.                                                                                                                                                                              |
 | `docs/`         | Runbooks and decision records (`docs/30_Decisions/`).                                                                                                                                                                                      |
-| `scripts/`      | Repository scripts, including the cutover checks.                                                                                                                                                                                          |
+| `scripts/`      | Repository scripts: the media pipeline, the budget gate (`check-budget.mjs` against `budgets.json`), the export server for Playwright, and the cutover checks.                                                                             |
+| `.github/`      | The CI workflow: `checks` then `build-and-browser`.                                                                                                                                                                                        |
 
 ## Deploy
 

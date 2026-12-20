@@ -1,0 +1,122 @@
+/*
+ * The header's state machine (#9): the sticky scrim, the scrolled / menu-open
+ * states and the inverted --hdr-fg / --hdr-bg / --hdr-border trio. State is a
+ * data attribute on the header element, never a class on <body>. Everything
+ * utilities can express (layout, spacing, type) stays in the component.
+ */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background-color: transparent;
+  background-image: none;
+  transition:
+    background-color 0.25s,
+    background-image 0.25s,
+    box-shadow 0.25s;
+  --hdr-fg: var(--color-cream);
+  --hdr-bg: var(--color-navy);
+  --hdr-border: var(--color-cream-line);
+}
+
+/* Over the hero: a navy scrim fading out downwards. */
+.header[data-scrolled="false"] {
+  background-image: linear-gradient(
+    to bottom,
+    oklch(0.2822 0.1124 -83.57 / 0.88) 0%,
+    oklch(0.2822 0.1124 -83.57 / 0.48) 55%,
+    oklch(0.2822 0.1124 -83.57 / 0) 100%
+  );
+}
+
+/* Scrolled, or the mobile menu open: solid canvas with a hairline. */
+.header[data-scrolled="true"],
+.header[data-menu-open="true"] {
+  --hdr-fg: var(--color-ink);
+  --hdr-bg: var(--color-canvas);
+  --hdr-border: var(--color-line);
+  background-color: var(--color-canvas);
+  background-image: none;
+  box-shadow: 0 1px 0 var(--color-line);
+}
+
+/* The burger and its three spans morph into a cross when the menu is open. */
+.burger {
+  position: relative;
+  display: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--hdr-fg);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.burger span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  margin: -1px 0 0 -10px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+
+.burger span:nth-child(1) {
+  transform: translateY(-7px);
+}
+
+.burger span:nth-child(3) {
+  transform: translateY(7px);
+}
+
+.header[data-menu-open="true"] .burger span:nth-child(1) {
+  transform: translateY(0) rotate(45deg);
+}
+
+.header[data-menu-open="true"] .burger span:nth-child(2) {
+  opacity: 0;
+}
+
+.header[data-menu-open="true"] .burger span:nth-child(3) {
+  transform: translateY(0) rotate(-45deg);
+}
+
+/* The mobile menu exists only below the lg breakpoint (1024px). */
+.menu {
+  display: none;
+  background: var(--color-canvas);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+
+@media (max-width: 1023px) {
+  .burger {
+    display: flex;
+  }
+
+  .header[data-menu-open="true"] .menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    box-shadow: 0 18px 30px -22px oklch(0.2822 0.1124 -83.57 / 0.5);
+  }
+}
+
+@media (max-width: 420px) {
+  .burger {
+    width: 40px;
+    height: 40px;
+  }
+}

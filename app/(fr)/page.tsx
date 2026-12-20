@@ -1,11 +1,14 @@
 export default function FrenchHomePage() {
   return (
-    <main className="container-site flex min-h-dvh flex-col justify-center py-section">
+    <main
+      id="main"
+      className="container-site flex min-h-dvh flex-col justify-center py-section"
+    >
       <p className="mb-4 flex items-center gap-2.5 text-[0.8rem] font-semibold tracking-[0.16em] uppercase text-accent">
         <span aria-hidden className="size-2.5 rounded-[2px] bg-accent" />
         Gafieira Brussels
       </p>
-      <h1 className="font-display text-hero font-medium text-ink">
+      <h1 data-reveal className="font-display text-hero font-medium text-ink">
         Samba de Gafieira à Bruxelles
       </h1>
       <p className="mt-4 max-w-[65ch] font-display text-hero-sub text-muted italic">
@@ -22,7 +25,10 @@ export default function FrenchHomePage() {
           English version
         </a>
       </div>
-      <div className="mt-12 rounded-card bg-navy px-6 py-5 text-cream shadow-card">
+      <div
+        data-reveal
+        className="mt-12 rounded-card bg-navy px-6 py-5 text-cream shadow-card [--d:80ms]"
+      >
         <span className="font-display text-name font-medium">
           Gafieira <em className="font-medium italic">Brussels</em>
         </span>

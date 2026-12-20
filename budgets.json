@@ -1,0 +1,27 @@
+{
+  "_comment": "Performance budget (#11), re-baselined in the app-shell slice (#18). JS per route, gzip, summed from the scripts the exported HTML references: warn above the measured value, fail above measured + 20 KB. CSS per route, gzip: fail above the fixed 30 KiB ceiling. Raise a number only in a PR that states why in this file's history. The inline seasonal script's 2 KB rule lands with the seasonal slice.",
+  "routes": {
+    "/": {
+      "jsGzipBytes": {
+        "measured": 139010,
+        "warn": 139010,
+        "fail": 159490
+      },
+      "cssGzipBytes": {
+        "measured": 6706,
+        "fail": 30720
+      }
+    },
+    "/en/": {
+      "jsGzipBytes": {
+        "measured": 139010,
+        "warn": 139010,
+        "fail": 159490
+      },
+      "cssGzipBytes": {
+        "measured": 6706,
+        "fail": 30720
+      }
+    }
+  }
+}

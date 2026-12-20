@@ -2,6 +2,13 @@ import type { Dictionary } from "./types";
 
 export const fr = {
   skip: "Aller au contenu",
+  brandAriaLabel: "Gafieira Brussels — accueil",
+  navAriaLabel: "Navigation principale",
+  menuAriaLabel: "Menu",
+  localeToggle: {
+    label: "EN",
+    ariaLabel: "English version",
+  },
   nav: {
     danse: "La danse",
     professeur: "Le professeur",
@@ -133,5 +140,9 @@ export const fr = {
     title: "Samba de Gafieira à Bruxelles | Gafieira Brussels",
     description:
       "Cours de Samba de Gafieira à Bruxelles avec Gafieira Brussels — la danse de couple brésilienne, élégante et joyeuse. Infos sur WhatsApp.",
+    courseName: "Cours de Samba de Gafieira à Bruxelles",
+    courseDescription:
+      "Cours de Samba de Gafieira à Bruxelles — niveaux débutant, intermédiaire et avancé, avec pratique.",
+    areaServedName: "Bruxelles",
   },
 } satisfies Dictionary;

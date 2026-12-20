@@ -3,6 +3,8 @@ import "./globals.css";
 
 export const metadata = {
   title: "Page introuvable · Gafieira Brussels",
+  // The bilingual 404 is noindex, nofollow and stays out of the sitemap (#10).
+  robots: { index: false, follow: false },
 };
 
 // A single bilingual 404: an unknown path has no locale, so French comes
