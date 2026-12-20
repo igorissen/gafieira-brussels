@@ -12,6 +12,10 @@
 /.next/
 /out/
 
+# generated media variants (produced by scripts/media.mjs from media/src/)
+/public/media/*
+!/public/media/.gitkeep
+
 # testing
 /coverage
 

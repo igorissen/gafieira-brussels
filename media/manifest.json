@@ -1,0 +1,477 @@
+{
+  "images": {
+    "action/couple": {
+      "width": 3024,
+      "height": 4032,
+      "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdL1DAAAIlZNZsSYapltkdNiAA/i5StZ3jRI+diemQIZaSElZCF89KIXflfsKg7/7fDHf8bqcwDFRymXTap1TgDwq5a4xCTySyCk7sduvL+kkHWWHQHYPggynK9rupUTYeLJIykMnZjJWVSNsznVO1PJ1RiXTR8dZ0I+nJMTwyg5AAAA==",
+      "variants": [
+        {
+          "format": "avif",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/couple-750.avif",
+          "bytes": 87668
+        },
+        {
+          "format": "webp",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/couple-750.webp",
+          "bytes": 102220
+        },
+        {
+          "format": "jpg",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/couple-750.jpg",
+          "bytes": 118315
+        },
+        {
+          "format": "avif",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/couple-1024.avif",
+          "bytes": 133836
+        },
+        {
+          "format": "webp",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/couple-1024.webp",
+          "bytes": 152900
+        },
+        {
+          "format": "jpg",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/couple-1024.jpg",
+          "bytes": 188352
+        },
+        {
+          "format": "avif",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/couple-1600.avif",
+          "bytes": 256568
+        },
+        {
+          "format": "webp",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/couple-1600.webp",
+          "bytes": 271500
+        },
+        {
+          "format": "jpg",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/couple-1600.jpg",
+          "bytes": 364745
+        },
+        {
+          "format": "avif",
+          "width": 2048,
+          "height": 2731,
+          "path": "/media/action/couple-2048.avif",
+          "bytes": 373133
+        },
+        {
+          "format": "webp",
+          "width": 2048,
+          "height": 2731,
+          "path": "/media/action/couple-2048.webp",
+          "bytes": 366868
+        },
+        {
+          "format": "jpg",
+          "width": 2048,
+          "height": 2731,
+          "path": "/media/action/couple-2048.jpg",
+          "bytes": 534284
+        }
+      ]
+    },
+    "action/floor": {
+      "width": 1980,
+      "height": 2640,
+      "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdMoABnKH9PtTqelMLsAD+hao00szfgXvdkQ0Swru74mnP1GJNgy0k0eAlYk2KgT5kIePRZJE1KOizu0bCLfeAlNrqy+Lu3eQx7+s+sahCuVlN5tH0N/UnBg9EyN0tsb9XdTKO7lU50ENwwHiMR4jx8QUf1JDpvB6Ao6NHG5rELQ0sa2D18lbxmnAA",
+      "variants": [
+        {
+          "format": "avif",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/floor-750.avif",
+          "bytes": 83846
+        },
+        {
+          "format": "webp",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/floor-750.webp",
+          "bytes": 101274
+        },
+        {
+          "format": "jpg",
+          "width": 750,
+          "height": 1000,
+          "path": "/media/action/floor-750.jpg",
+          "bytes": 111422
+        },
+        {
+          "format": "avif",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/floor-1024.avif",
+          "bytes": 141905
+        },
+        {
+          "format": "webp",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/floor-1024.webp",
+          "bytes": 167050
+        },
+        {
+          "format": "jpg",
+          "width": 1024,
+          "height": 1365,
+          "path": "/media/action/floor-1024.jpg",
+          "bytes": 184664
+        },
+        {
+          "format": "avif",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/floor-1600.avif",
+          "bytes": 336033
+        },
+        {
+          "format": "webp",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/floor-1600.webp",
+          "bytes": 376590
+        },
+        {
+          "format": "jpg",
+          "width": 1600,
+          "height": 2133,
+          "path": "/media/action/floor-1600.jpg",
+          "bytes": 398283
+        },
+        {
+          "format": "avif",
+          "width": 1980,
+          "height": 2640,
+          "path": "/media/action/floor-1980.avif",
+          "bytes": 519698
+        },
+        {
+          "format": "webp",
+          "width": 1980,
+          "height": 2640,
+          "path": "/media/action/floor-1980.webp",
+          "bytes": 564362
+        },
+        {
+          "format": "jpg",
+          "width": 1980,
+          "height": 2640,
+          "path": "/media/action/floor-1980.jpg",
+          "bytes": 585622
+        }
+      ]
+    },
+    "hero/floor": {
+      "width": 4032,
+      "height": 3024,
+      "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJYwCdAEf/1nrqLXQAP71od27xuoGQWa2sXi9r3be9kVoKfvWjmw9Y3OZZNKDdMtOGv1QzvqNknPjcBg53zcTyG44Lix4ZH6uAYAA",
+      "variants": [
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/floor-960.avif",
+          "bytes": 67428
+        },
+        {
+          "format": "webp",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/floor-960.webp",
+          "bytes": 77474
+        },
+        {
+          "format": "jpg",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/floor-960.jpg",
+          "bytes": 87886
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/floor-1280.avif",
+          "bytes": 103354
+        },
+        {
+          "format": "webp",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/floor-1280.webp",
+          "bytes": 116834
+        },
+        {
+          "format": "jpg",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/floor-1280.jpg",
+          "bytes": 139394
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/floor-1920.avif",
+          "bytes": 183357
+        },
+        {
+          "format": "webp",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/floor-1920.webp",
+          "bytes": 202206
+        },
+        {
+          "format": "jpg",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/floor-1920.jpg",
+          "bytes": 258301
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/floor-2560.avif",
+          "bytes": 276646
+        },
+        {
+          "format": "webp",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/floor-2560.webp",
+          "bytes": 283388
+        },
+        {
+          "format": "jpg",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/floor-2560.jpg",
+          "bytes": 399309
+        }
+      ]
+    },
+    "hero/room": {
+      "width": 5712,
+      "height": 4284,
+      "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAwAA4BaJZgCdAYv+xjwWkQA9ZGS8vuITFM9tgcIPAt15c0YrSuHa7pVphwwzDgSTCC79Kb6e9NPpyfH3amdKH2w/hRF/BJuW48EpGW35UMLKU1xE/AA",
+      "variants": [
+        {
+          "format": "avif",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/room-960.avif",
+          "bytes": 93446
+        },
+        {
+          "format": "webp",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/room-960.webp",
+          "bytes": 114072
+        },
+        {
+          "format": "jpg",
+          "width": 960,
+          "height": 720,
+          "path": "/media/hero/room-960.jpg",
+          "bytes": 115305
+        },
+        {
+          "format": "avif",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/room-1280.avif",
+          "bytes": 149116
+        },
+        {
+          "format": "webp",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/room-1280.webp",
+          "bytes": 183018
+        },
+        {
+          "format": "jpg",
+          "width": 1280,
+          "height": 960,
+          "path": "/media/hero/room-1280.jpg",
+          "bytes": 189715
+        },
+        {
+          "format": "avif",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/room-1920.avif",
+          "bytes": 288367
+        },
+        {
+          "format": "webp",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/room-1920.webp",
+          "bytes": 359916
+        },
+        {
+          "format": "jpg",
+          "width": 1920,
+          "height": 1440,
+          "path": "/media/hero/room-1920.jpg",
+          "bytes": 384201
+        },
+        {
+          "format": "avif",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/room-2560.avif",
+          "bytes": 445349
+        },
+        {
+          "format": "webp",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/room-2560.webp",
+          "bytes": 556408
+        },
+        {
+          "format": "jpg",
+          "width": 2560,
+          "height": 1920,
+          "path": "/media/hero/room-2560.jpg",
+          "bytes": 620435
+        }
+      ]
+    },
+    "portrait/teacher": {
+      "width": 2970,
+      "height": 3712,
+      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JbACdMoRwAB9hG5hY4kG/mUjH7YAAzje7dmyvR03jwWScbkF5tQmduLzcBcuhXfv+8LuC+L/rUncE3+NTs/hNWxw/rgruDtkC3Fheb7Zfa9eh3Frolu2C4GeMmp7AvgNadqZP5qHelnnUq27zu8AA",
+      "variants": [
+        {
+          "format": "avif",
+          "width": 600,
+          "height": 750,
+          "path": "/media/portrait/teacher-600.avif",
+          "bytes": 52191
+        },
+        {
+          "format": "webp",
+          "width": 600,
+          "height": 750,
+          "path": "/media/portrait/teacher-600.webp",
+          "bytes": 64038
+        },
+        {
+          "format": "jpg",
+          "width": 600,
+          "height": 750,
+          "path": "/media/portrait/teacher-600.jpg",
+          "bytes": 61646
+        },
+        {
+          "format": "avif",
+          "width": 800,
+          "height": 1000,
+          "path": "/media/portrait/teacher-800.avif",
+          "bytes": 89534
+        },
+        {
+          "format": "webp",
+          "width": 800,
+          "height": 1000,
+          "path": "/media/portrait/teacher-800.webp",
+          "bytes": 112430
+        },
+        {
+          "format": "jpg",
+          "width": 800,
+          "height": 1000,
+          "path": "/media/portrait/teacher-800.jpg",
+          "bytes": 106860
+        },
+        {
+          "format": "avif",
+          "width": 1200,
+          "height": 1500,
+          "path": "/media/portrait/teacher-1200.avif",
+          "bytes": 183953
+        },
+        {
+          "format": "webp",
+          "width": 1200,
+          "height": 1500,
+          "path": "/media/portrait/teacher-1200.webp",
+          "bytes": 237824
+        },
+        {
+          "format": "jpg",
+          "width": 1200,
+          "height": 1500,
+          "path": "/media/portrait/teacher-1200.jpg",
+          "bytes": 231117
+        },
+        {
+          "format": "avif",
+          "width": 1600,
+          "height": 2000,
+          "path": "/media/portrait/teacher-1600.avif",
+          "bytes": 294519
+        },
+        {
+          "format": "webp",
+          "width": 1600,
+          "height": 2000,
+          "path": "/media/portrait/teacher-1600.webp",
+          "bytes": 386524
+        },
+        {
+          "format": "jpg",
+          "width": 1600,
+          "height": 2000,
+          "path": "/media/portrait/teacher-1600.jpg",
+          "bytes": 390863
+        }
+      ]
+    }
+  },
+  "video": {
+    "gafieira": {
+      "path": "/media/video/gafieira.mp4",
+      "bytes": 6995430,
+      "poster": {
+        "path": "/media/video/gafieira-poster.jpg",
+        "width": 720,
+        "height": 1280,
+        "bytes": 84102
+      }
+    }
+  },
+  "og": {
+    "path": "/media/og/og-default.jpg",
+    "width": 1200,
+    "height": 630,
+    "bytes": 114048
+  }
+}

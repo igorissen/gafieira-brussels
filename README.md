@@ -29,16 +29,16 @@ npm run format  # Prettier, write
 
 ## Layout
 
-| Path            | Contents                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`          | App Router routes. `app/(fr)/` serves `/`, `app/(en)/en/` serves `/en/`; each route group has its own root layout so `<html lang>` is correct in the exported HTML. |
-| `components/`   | Shared React components.                                                                                                                                            |
-| `content/`      | Typed content and dictionaries.                                                                                                                                     |
-| `lib/`          | Pure logic and build helpers.                                                                                                                                       |
-| `medias/`       | Raw prototype assets, copied verbatim. Not yet processed; the media pipeline will restructure them under `media/src/`.                                              |
-| `public/media/` | Generated media output, produced during the build.                                                                                                                  |
-| `docs/`         | Runbooks and decision records (`docs/30_Decisions/`).                                                                                                               |
-| `scripts/`      | Repository scripts, including the cutover checks.                                                                                                                   |
+| Path            | Contents                                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app/`          | App Router routes. `app/(fr)/` serves `/`, `app/(en)/en/` serves `/en/`; each route group has its own root layout so `<html lang>` is correct in the exported HTML.                                                                        |
+| `components/`   | Shared React components.                                                                                                                                                                                                                   |
+| `content/`      | Typed content and dictionaries.                                                                                                                                                                                                            |
+| `lib/`          | Pure logic and build helpers.                                                                                                                                                                                                              |
+| `media/`        | Media sources under `media/src/<class>/<kebab-slug>` (committed) and the generated, committed `media/manifest.json`. Variants are gitignored and emitted to `public/media/` by `scripts/media.mjs`, which runs on `prebuild` and `predev`. |
+| `public/media/` | Generated media output, produced during the build.                                                                                                                                                                                         |
+| `docs/`         | Runbooks and decision records (`docs/30_Decisions/`).                                                                                                                                                                                      |
+| `scripts/`      | Repository scripts, including the cutover checks.                                                                                                                                                                                          |
 
 ## Deploy
 

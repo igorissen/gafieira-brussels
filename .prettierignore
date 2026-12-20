@@ -3,4 +3,4 @@ out
 node_modules
 package-lock.json
 public/media
-medias
+media/manifest.json
