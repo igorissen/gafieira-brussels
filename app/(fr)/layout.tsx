@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Footer } from "../../components/Footer";
 import { JsonLd } from "../../components/JsonLd";
 import { RevealProvider } from "../../components/RevealProvider";
+import { SeasonScript } from "../../components/SeasonScript";
 import { SiteHeader } from "../../components/SiteHeader";
 import { getDictionary } from "../../content/dictionary";
 import { NAV_SECTION_IDS } from "../../content/links";
@@ -113,6 +114,13 @@ export default function FrenchRootLayout({
         <Footer locale={locale} />
         <RevealProvider />
         <JsonLd locale={locale} />
+        {/*
+         * The seasonal pre-paint script (#6, #25): last in <body>, after
+         * every [data-seasonal] node, before Next's hydration scripts. It
+         * swaps the five summer strings synchronously during parsing, before
+         * first paint. See SeasonScript.tsx for the full contract.
+         */}
+        <SeasonScript locale={locale} />
       </body>
     </html>
   );
