@@ -6,3 +6,4 @@ public/media
 media/manifest.json
 test-results
 playwright-report
+.lighthouseci

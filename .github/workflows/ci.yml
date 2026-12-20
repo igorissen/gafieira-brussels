@@ -27,10 +27,9 @@ jobs:
       - run: npm run format:check
       - run: npm test
 
-  # The browser gate (#11): build the export, check the budget, then run
-  # Playwright against the artifact served with compression. Lighthouse CI
-  # and axe join this job in the verification slice (#14: the full gate runs
-  # once in verification).
+  # The browser gate (#11, completed in the verification slice #26): build the
+  # export, check the budget, then run Playwright (axe included) and Lighthouse
+  # CI against the artifact served with compression.
   build-and-browser:
     name: build-and-browser
     needs: checks
@@ -50,6 +49,13 @@ jobs:
           path: out/
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      # Lighthouse CI (#11): median of 3 runs per route against the export,
+      # blocking at perf >= 0.90 / a11y >= 0.95 / BP >= 0.95 / SEO >= 0.95.
+      # Chrome is the same Playwright-pinned chromium the e2e gate uses.
+      - name: Lighthouse CI
+        run: |
+          echo "CHROME_PATH=$(node -p 'require("playwright-core").chromium.executablePath()')" >> "$GITHUB_ENV"
+          npm run test:lhci
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

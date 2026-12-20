@@ -16,6 +16,14 @@
   --color-accent: oklch(0.6968 0.1897 30.39);
   --color-accent-strong: oklch(0.633 0.18 30.39);
   --color-accent-deep: oklch(0.585 0.172 30.39);
+  /*
+   * Small accent text on canvas/surface must clear WCAG AA 4.5:1 (the axe gate
+   * wired in #26): the base accent reaches only 2.53:1 on canvas and even
+   * accent-deep 3.93:1. Same hue and chroma as accent-deep, one lightness step
+   * down — 4.56:1 on canvas, 4.89:1 on surface. Fills, borders and decorative
+   * shapes keep the brighter accents; this token is for text only.
+   */
+  --color-accent-text: oklch(0.55 0.172 30.39);
   --color-navy: var(--color-ink); /* role alias */
   --color-cream: var(--color-canvas); /* role alias */
   --color-cream-soft: oklch(0.9495 0.014 88.68 / 0.72);
