@@ -1,0 +1,232 @@
+import { expect, test } from "@playwright/test";
+import { CALENDAR_URL } from "../content/links";
+import { SCHEDULE } from "../content/schedule";
+import { collectConsoleErrors } from "./console";
+
+/*
+ * The dates smoke (#23), growing the shell smoke per #14. Both locales,
+ * both projects (chromium 1280×800, webkit iPhone 13). Any console.error,
+ * page error or hydration warning fails the test that saw it. Parity bar
+ * (#14): content and behaviour parity — structure, venue switch, legend,
+ * month grid and reveal behaviour asserted here; the visual pass at
+ * 375/768/1280 is the manual parity checklist of the verification slice
+ * (#26). No visual snapshots (#11).
+ */
+
+const LOCALES = [
+  {
+    path: "/",
+    title: "Dates des cours",
+    switchAriaLabel: "Lieu",
+    maalbeekLabel: "GC de Maalbeek",
+    sisterLabel: "The Sister Brussels Café",
+    downloadLabel: "Ajouter au calendrier",
+    leadPrefix: "Voici toutes les dates",
+    legendDebutant: "Cours débutant",
+    legendIntermediaire: "Cours intermédiaire",
+    legendCoursAvance: "Cours avancé + pratique",
+    legendPratique: "Pratique",
+    sisterNote: "Les dates de janvier à juin seront annoncées prochainement.",
+    september: "septembre",
+    monday: "lun.",
+  },
+  {
+    path: "/en/",
+    title: "Class dates",
+    switchAriaLabel: "Venue",
+    maalbeekLabel: "GC de Maalbeek",
+    sisterLabel: "The Sister Brussels Café",
+    downloadLabel: "Add to calendar",
+    leadPrefix: "Here are all the season",
+    legendDebutant: "Beginner class",
+    legendIntermediaire: "Intermediate class",
+    legendCoursAvance: "Advanced class + practice",
+    legendPratique: "Practice",
+    sisterNote: "January to June dates will be announced soon.",
+    september: "September",
+    monday: "Mon",
+  },
+] as const;
+
+for (const locale of LOCALES) {
+  test.describe(`dates ${locale.path}`, () => {
+    test("renders the section, venue switch, download link and maalbeek calendar with a clean console", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+
+      await page.goto(locale.path);
+
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+      await expect(dates).toBeVisible();
+      await expect(dates.locator("h2")).toHaveText(locale.title);
+
+      // Venue switch: two buttons, maalbeek pressed by default.
+      const switchGroup = dates.locator("[role=group]");
+      await expect(switchGroup).toHaveAttribute(
+        "aria-label",
+        locale.switchAriaLabel,
+      );
+      const buttons = switchGroup.locator("button");
+      await expect(buttons).toHaveCount(2);
+      await expect(buttons.nth(0)).toHaveText(locale.maalbeekLabel);
+      await expect(buttons.nth(0)).toHaveAttribute("aria-pressed", "true");
+      await expect(buttons.nth(1)).toHaveText(locale.sisterLabel);
+      await expect(buttons.nth(1)).toHaveAttribute("aria-pressed", "false");
+
+      // Download link: the shared iCloud calendar URL.
+      const download = dates.locator(`a[href="${CALENDAR_URL}"]`);
+      await expect(download).toHaveAttribute("target", "_blank");
+      await expect(download).toHaveAttribute("rel", "noopener");
+      await expect(download).toContainText(locale.downloadLabel);
+
+      // Lead and price.
+      await expect(dates).toContainText(locale.leadPrefix);
+      await expect(dates).toContainText("10");
+      await expect(dates).toContainText("12");
+
+      // Maalbeek legend: deux slots from PROGRAMME.
+      await expect(dates).toContainText(locale.legendDebutant);
+      await expect(dates).toContainText(locale.legendIntermediaire);
+
+      // Maalbeek season: 10 month cards (Sep 2026 → Jun 2027).
+      const months = dates.locator("article");
+      await expect(months).toHaveCount(10);
+      await expect(months.first()).toContainText(locale.september);
+      await expect(months.first()).toContainText("2026");
+
+      // Session days carry a tooltip; non-session days do not.
+      const sessionDays = dates.locator("[title]");
+      const expectedSessions = SCHEDULE.maalbeek.length;
+      await expect(sessionDays).toHaveCount(expectedSessions);
+
+      // The Sister note is hidden for the default maalbeek venue.
+      await expect(dates).not.toContainText(locale.sisterNote);
+
+      expect(errors).toEqual([]);
+    });
+
+    test("switches to the Sister venue: legend, calendar and note update", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      // Click the Sister button.
+      const sisterButton = dates.locator("[role=group] button", {
+        hasText: locale.sisterLabel,
+      });
+      await sisterButton.click();
+
+      // Aria-pressed flips.
+      await expect(sisterButton).toHaveAttribute("aria-pressed", "true");
+      const maalbeekButton = dates.locator("[role=group] button", {
+        hasText: locale.maalbeekLabel,
+      });
+      await expect(maalbeekButton).toHaveAttribute("aria-pressed", "false");
+
+      // Legend updates to the Sister programme.
+      await expect(dates).toContainText(locale.legendCoursAvance);
+      await expect(dates).toContainText(locale.legendPratique);
+      await expect(dates).not.toContainText(locale.legendDebutant);
+
+      // Sister season: 4 month cards (Sep 2026 → Dec 2026).
+      const months = dates.locator("article");
+      await expect(months).toHaveCount(4);
+
+      // Sister session days carry tooltips.
+      const sessionDays = dates.locator("[title]");
+      await expect(sessionDays).toHaveCount(SCHEDULE.sister.length);
+
+      // The Sister partial-season note appears.
+      await expect(dates).toContainText(locale.sisterNote);
+
+      expect(errors).toEqual([]);
+    });
+
+    test("persists the venue choice across reloads via gb.venue", async ({
+      page,
+    }) => {
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      // Switch to Sister.
+      await dates
+        .locator("[role=group] button", { hasText: locale.sisterLabel })
+        .click();
+
+      // Reload: the Sister venue is restored from localStorage.
+      await page.reload();
+      await dates.scrollIntoViewIfNeeded();
+      const sisterButton = dates.locator("[role=group] button", {
+        hasText: locale.sisterLabel,
+      });
+      await expect(sisterButton).toHaveAttribute("aria-pressed", "true");
+      await expect(dates.locator("article")).toHaveCount(4);
+
+      // Switch back to maalbeek and reload: maalbeek is restored.
+      await dates
+        .locator("[role=group] button", { hasText: locale.maalbeekLabel })
+        .click();
+      await page.reload();
+      await dates.scrollIntoViewIfNeeded();
+      const maalbeekButton = dates.locator("[role=group] button", {
+        hasText: locale.maalbeekLabel,
+      });
+      await expect(maalbeekButton).toHaveAttribute("aria-pressed", "true");
+      await expect(dates.locator("article")).toHaveCount(10);
+    });
+
+    test("venue switch works with the keyboard", async ({ page }) => {
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      const maalbeekButton = dates.locator("[role=group] button", {
+        hasText: locale.maalbeekLabel,
+      });
+      const sisterButton = dates.locator("[role=group] button", {
+        hasText: locale.sisterLabel,
+      });
+
+      // Focus the Sister button directly (Tab navigation varies by platform:
+      // mobile WebKit does not move focus with Tab). The assertion that
+      // matters is that a keyboard user can activate the switch.
+      await sisterButton.focus();
+      await expect(sisterButton).toBeFocused();
+
+      // Enter activates it.
+      await page.keyboard.press("Enter");
+      await expect(sisterButton).toHaveAttribute("aria-pressed", "true");
+      await expect(dates.locator("article")).toHaveCount(4);
+
+      // Space also activates (native button behaviour).
+      await maalbeekButton.focus();
+      await page.keyboard.press(" ");
+      await expect(maalbeekButton).toHaveAttribute("aria-pressed", "true");
+      await expect(dates.locator("article")).toHaveCount(10);
+    });
+
+    test("reveals on scroll and honours reduced motion", async ({ page }) => {
+      await page.goto(locale.path);
+      for (const element of await page.locator("#dates [data-reveal]").all()) {
+        await element.scrollIntoViewIfNeeded();
+      }
+      await expect(
+        page.locator("#dates [data-reveal]:not(.is-revealed)"),
+      ).toHaveCount(0);
+
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(locale.path);
+      await expect(
+        page.locator("#dates [data-reveal]:not(.is-revealed)"),
+      ).toHaveCount(0);
+      await expect(page.locator("#dates h2")).toHaveCSS("opacity", "1");
+    });
+  });
+}

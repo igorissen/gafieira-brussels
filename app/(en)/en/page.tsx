@@ -1,4 +1,5 @@
 import { Danse } from "../../../components/Danse";
+import { Dates } from "../../../components/Dates";
 import { Hero } from "../../../components/Hero";
 import { Lieux } from "../../../components/Lieux";
 import { Professeur } from "../../../components/Professeur";
@@ -10,6 +11,7 @@ export default function EnglishHomePage() {
       <Danse locale="en" />
       <Professeur locale="en" />
       <Lieux locale="en" />
+      <Dates locale="en" />
     </main>
   );
 }
