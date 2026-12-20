@@ -96,9 +96,23 @@ export interface FooterCopy {
   tagline: string;
 }
 
+/** The language toggle: one real link to the other locale, hash carried. */
+export interface LocaleToggleCopy {
+  /** The other locale's short code, shown on the toggle ("EN" on the FR page). */
+  label: string;
+  /** Accessible name for the toggle link. */
+  ariaLabel: string;
+}
+
 export interface MetaCopy {
   title: string;
   description: string;
+  /** JSON-LD `Course.name` (#10). */
+  courseName: string;
+  /** JSON-LD `Course.description` (#10). */
+  courseDescription: string;
+  /** JSON-LD `areaServed` city name ("Bruxelles" / "Brussels"). */
+  areaServedName: string;
 }
 
 /**
@@ -107,6 +121,13 @@ export interface MetaCopy {
  */
 export interface Dictionary {
   skip: string;
+  /** Accessible name of the wordmark link back to the top. */
+  brandAriaLabel: string;
+  /** Accessible name of the primary `<nav>`. */
+  navAriaLabel: string;
+  /** Accessible name of the mobile-menu button. */
+  menuAriaLabel: string;
+  localeToggle: LocaleToggleCopy;
   nav: NavCopy;
   optout: OptoutCopy;
   hero: HeroCopy;

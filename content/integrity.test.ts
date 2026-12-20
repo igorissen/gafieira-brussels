@@ -4,6 +4,7 @@ import { DICTIONARIES } from "./dictionary";
 import { CALENDAR_URL } from "./links";
 import { PRICES } from "./pricing";
 import { PROGRAMME, SCHEDULE } from "./schedule";
+import { COURSE_INSTANCES, ORGANIZATION, PLACES, placeIdOf } from "./seo";
 import { VENUES } from "./venues";
 import type { IsoDate, Locale, VenueId } from "./types";
 
@@ -205,5 +206,59 @@ describe("links", () => {
 
   it("downloads the calendar over https", () => {
     expect(CALENDAR_URL).toMatch(/^https:\/\//);
+  });
+});
+
+describe("seo", () => {
+  it("locks the course-instance dates to the decided table (#10)", () => {
+    const byVenue = Object.fromEntries(
+      COURSE_INSTANCES.map((instance) => [instance.venue, instance]),
+    );
+
+    expect(byVenue.maalbeek.startDate).toBe("2026-09-21");
+    expect(byVenue.maalbeek.endDate).toBe("2027-06-24");
+    expect(byVenue.sister.startDate).toBe("2026-09-11");
+    // January–June is announced soon: no endDate may claim otherwise.
+    expect(byVenue.sister.endDate).toBeUndefined();
+  });
+
+  it("derives course-instance dates from SCHEDULE", () => {
+    for (const instance of COURSE_INSTANCES) {
+      const sessions = SCHEDULE[instance.venue];
+      expect(instance.startDate).toBe(sessions[0].date);
+      if (instance.endDate !== undefined) {
+        expect(instance.endDate).toBe(sessions[sessions.length - 1].date);
+      }
+    }
+  });
+
+  it("names every Place after its venue", () => {
+    for (const place of PLACES) {
+      expect(place.name, place.venue).toBe(VENUES[place.venue].name);
+      expect(placeIdOf(place.venue)).toBe(place["@id"]);
+    }
+  });
+
+  it("keeps the organization email on the email channel", () => {
+    const email = CHANNELS.find((channel) => channel.id === "email");
+    expect(email?.href).toBe(`mailto:${ORGANIZATION.email}`);
+  });
+
+  it("uses stable, site-absolute @ids", () => {
+    for (const id of [
+      ORGANIZATION["@id"],
+      ...PLACES.map((place) => place["@id"]),
+    ]) {
+      expect(id).toMatch(/^https:\/\/gafieira\.brussels\/#/);
+    }
+  });
+
+  it("labels the JSON-LD course in both dictionaries", () => {
+    for (const locale of LOCALES) {
+      const { meta } = DICTIONARIES[locale];
+      expect(meta.courseName.trim(), locale).not.toBe("");
+      expect(meta.courseDescription.trim(), locale).not.toBe("");
+      expect(meta.areaServedName.trim(), locale).not.toBe("");
+    }
   });
 });

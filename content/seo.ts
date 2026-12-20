@@ -1,0 +1,106 @@
+import { SCHEDULE } from "./schedule";
+import type { IsoDate, VenueId } from "./types";
+
+/**
+ * The locale-independent facts of the JSON-LD graph (#10 §5). Locale-varying
+ * strings (Course name/description, inLanguage, areaServed) come from the
+ * dictionary; everything here is identical in both locales and carries stable
+ * `@id`s shared across locales.
+ */
+
+export const SITE_URL = "https://gafieira.brussels/";
+
+export const ORGANIZATION = {
+  "@id": `${SITE_URL}#organization`,
+  name: "Gafieira Brussels",
+  url: SITE_URL,
+  email: "info@gafieira.brussels",
+  image: `${SITE_URL}media/og/og-default.jpg`,
+} as const;
+
+export interface Place {
+  readonly venue: VenueId;
+  readonly "@id": string;
+  readonly name: string;
+  readonly address: {
+    readonly streetAddress: string;
+    readonly postalCode: string;
+    readonly addressLocality: string;
+    readonly addressCountry: "BE";
+  };
+}
+
+/**
+ * Official postal localities, never translated (#10): Etterbeek and
+ * Bruxelles. The display strings in the dictionaries stay separate copy.
+ */
+export const PLACES: readonly Place[] = [
+  {
+    venue: "maalbeek",
+    "@id": `${SITE_URL}#venue-maalbeek`,
+    name: "GC de Maalbeek",
+    address: {
+      streetAddress: "Rue Général Leman 118",
+      postalCode: "1040",
+      addressLocality: "Etterbeek",
+      addressCountry: "BE",
+    },
+  },
+  {
+    venue: "sister",
+    "@id": `${SITE_URL}#venue-sister`,
+    name: "The Sister Brussels Café",
+    address: {
+      streetAddress: "Rue Chair et Pain 3",
+      postalCode: "1000",
+      addressLocality: "Bruxelles",
+      addressCountry: "BE",
+    },
+  },
+];
+
+export interface CourseInstance {
+  readonly venue: VenueId;
+  readonly name: string;
+  readonly startDate: IsoDate;
+  /** Absent when the venue's published dates do not cover the whole season. */
+  readonly endDate?: IsoDate;
+}
+
+function firstDate(venue: VenueId): IsoDate {
+  return SCHEDULE[venue][0].date;
+}
+
+function lastDate(venue: VenueId): IsoDate {
+  const sessions = SCHEDULE[venue];
+  return sessions[sessions.length - 1].date;
+}
+
+/**
+ * One `Course` with two `CourseInstance`s (#10): the levels share one
+ * discipline, schedule and price, so separate Courses would imply separate
+ * enrollments. Dates derive from SCHEDULE — the single source — with one
+ * editorial exception: The Sister publishes January–June "soon", so her
+ * instance carries no `endDate` rather than claiming the season ends in
+ * December. The integrity test locks the derived values to #10's table.
+ */
+export const COURSE_INSTANCES: readonly CourseInstance[] = [
+  {
+    venue: "maalbeek",
+    name: "GC de Maalbeek — Samba de Gafieira",
+    startDate: firstDate("maalbeek"),
+    endDate: lastDate("maalbeek"),
+  },
+  {
+    venue: "sister",
+    name: "The Sister Brussels Café — Samba de Gafieira",
+    startDate: firstDate("sister"),
+  },
+];
+
+/** The `#venue-*` @id of a venue's Place, for CourseInstance.location. */
+export function placeIdOf(venue: VenueId): string {
+  const place = PLACES.find((p) => p.venue === venue);
+  if (!place) throw new Error(`No Place for venue ${venue}`);
+  return place["@id"];
+}
