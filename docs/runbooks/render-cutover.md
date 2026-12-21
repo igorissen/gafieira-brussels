@@ -90,7 +90,11 @@ stop and record it on the ticket rather than improvising.
    created **without a custom domain**. Record the `onrender.com` URL.
 8. **Verify on the preview only** —
    `./scripts/cutover-check.sh https://<service>.onrender.com --preview`, plus
-   the manual list in Phase 3. Fix anything red before touching DNS.
+   the manual list in Phase 3. Fix anything red before touching DNS, with two
+   documented exceptions that can only go green at/after the swap: the
+   absolute OG image URL (still served by the old site until then) and, in
+   `--preview` mode on the production `onrender.com` URL, `x-robots-tag:
+noindex` (PR-preview hosts only — open a PR to see it pass there).
 9. **One-time Lighthouse** (mobile preset) against the preview URL. Floors:
    performance ≥ 0.90, accessibility ≥ 0.95, best-practices ≥ 0.95, SEO ≥ 0.95.
    Prototype baseline on a compressed server: 0.95 / 1.00 / 0.96 / 1.00.
