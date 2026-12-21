@@ -8,6 +8,12 @@
 # --preview  expects the preview host's built-in X-Robots-Tag: noindex.
 # --live     expects the custom domain: no noindex, www 301, http -> https.
 #
+# Redirect targets are compared against the host under test ($BASE), so the
+# same script reads correctly on preview hosts and on the live domain.
+# Expected red pre-cutover on any host: the absolute OG image URL (still
+# served by the old site until the DNS swap) and, in --preview mode on the
+# production onrender.com URL, x-robots-tag noindex (PR-preview hosts only).
+#
 # Exit code 0 only when every check passes. No dependencies beyond bash, curl,
 # openssl and the usual text tools.
 set -uo pipefail
@@ -137,13 +143,20 @@ else
 fi
 
 # ---------------------------------------------------------------- routes
-expect_redirect "$BASE/fr" "$PROD/" "/fr 301 to /"
-expect_redirect "$BASE/fr/" "$PROD/" "/fr/ 301 to /"
+# Redirect targets are compared against the host under test, not the
+# production domain: a redirect to "/" lands on the same host's root, which
+# is "$BASE/" on every host and equals "$PROD/" only once the domain is
+# swapped. Comparing against $PROD here made /fr and /en read red on every
+# pre-cutover preview host for a production-domain assumption, not a defect.
+# Canonical/hreflang/OG comparisons below intentionally stay on $PROD: the
+# metadata is absolute to the production domain by design (#10).
+expect_redirect "$BASE/fr" "$BASE/" "/fr 301 to /"
+expect_redirect "$BASE/fr/" "$BASE/" "/fr/ 301 to /"
 
 EN_CODE="$(status "$BASE/en")"
 if [ "$EN_CODE" = "301" ]; then
   EN_LOC="$(redirect "$BASE/en")"
-  if [ "$EN_LOC" = "$PROD/en/" ]; then pass "/en 301 to /en/"; else fail "/en 301 to /en/ (got $EN_LOC)"; fi
+  if [ "$EN_LOC" = "$BASE/en/" ]; then pass "/en 301 to /en/"; else fail "/en 301 to /en/ (got $EN_LOC)"; fi
 elif [ "$EN_CODE" = "200" ]; then
   EN_CANON="$(curl -sS --max-time 30 "$BASE/en" | canonical_of)"
   [ "$EN_CANON" = "$PROD/en/" ] && pass "bare /en serves 200 with /en/ canonical" \
