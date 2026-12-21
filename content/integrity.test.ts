@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { CHANNELS } from "./channels";
 import { DICTIONARIES } from "./dictionary";
 import { CALENDAR_URL } from "./links";
-import { PRICES } from "./pricing";
 import { PROGRAMME, SCHEDULE } from "./schedule";
 import { COURSE_INSTANCES, ORGANIZATION, PLACES, placeIdOf } from "./seo";
 import { VENUES } from "./venues";
@@ -156,18 +155,6 @@ describe("programme", () => {
 
       expect(day?.length, session.date).toBeGreaterThan(0);
     }
-  });
-});
-
-describe("prices", () => {
-  it("uses whole, positive euro amounts ordered by rate", () => {
-    const { withSubscription, withoutSubscription } = PRICES.perHour;
-
-    expect(PRICES.currency).toBe("EUR");
-    expect(Number.isInteger(withSubscription)).toBe(true);
-    expect(Number.isInteger(withoutSubscription)).toBe(true);
-    expect(withSubscription).toBeGreaterThan(0);
-    expect(withSubscription).toBeLessThan(withoutSubscription);
   });
 });
 

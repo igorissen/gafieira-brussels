@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { getDictionary } from "../content/dictionary";
 import { CALENDAR_URL } from "../content/links";
 import { Calendar } from "./Calendar";
-import { PriceLine } from "./PriceLine";
 
 /*
  * Render tests for the Calendar island (#23). The island is a client
@@ -24,7 +23,6 @@ function renderCalendar(locale: "fr" | "en") {
     <Calendar
       copy={dict.dates}
       downloadUrl={CALENDAR_URL}
-      priceLine={<PriceLine locale={locale} />}
       switchAriaLabel={locale === "fr" ? "Lieu" : "Venue"}
     />,
   );
@@ -50,11 +48,8 @@ describe("Calendar", () => {
     expect(html).toContain(fr.dates.download);
   });
 
-  it("renders the lead and the structured price line", () => {
+  it("renders the lead", () => {
     expect(html).toContain(fr.dates.lead);
-    expect(html).toContain("Tarif :");
-    expect(html).toContain("10 €/h");
-    expect(html).toContain("12 €/h");
   });
 
   it("derives the maalbeek legend from PROGRAMME (two slots, weekday detail)", () => {

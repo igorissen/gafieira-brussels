@@ -69,12 +69,6 @@ export const en = {
     title: "Class dates",
     download: "Add to calendar",
     lead: "Here are all the season's dates, from September to June.",
-    price: {
-      label: "Price:",
-      withSubscription: "with a subscription",
-      withoutSubscription: "without.",
-      unit: "/hour",
-    },
     switch: {
       maalbeek: "GC de Maalbeek",
       sister: "The Sister Brussels Café",

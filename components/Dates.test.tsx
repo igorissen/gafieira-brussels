@@ -26,12 +26,6 @@ describe("Dates", () => {
     expect(html).toContain(fr.dates.download);
   });
 
-  it("renders the structured price line from PRICES and the dictionary", () => {
-    expect(html).toContain("Tarif :");
-    expect(html).toContain("10 €/h");
-    expect(html).toContain("12 €/h");
-  });
-
   it("renders the maalbeek season calendar (default venue)", () => {
     // 10 month cards for the full Sep 2026 → Jun 2027 season.
     const monthArticles = html.match(/<article/g);
@@ -41,9 +35,9 @@ describe("Dates", () => {
   });
 
   it("staggers the reveal nodes", () => {
-    // h2, toolbar, lead, price, schedule (legend + grid), — the Calendar
+    // h2, toolbar, lead, schedule (legend + grid) — the Calendar
     // island carries its own data-reveal attributes.
-    expect(html.match(/data-reveal/g)!.length).toBeGreaterThanOrEqual(5);
+    expect(html.match(/data-reveal/g)!.length).toBeGreaterThanOrEqual(4);
   });
 
   it("renders the English copy from the English dictionary", () => {
@@ -53,6 +47,5 @@ describe("Dates", () => {
     expect(english).toContain(en.dates.title);
     expect(english).toContain(en.dates.switch.maalbeek);
     expect(english).toContain(en.dates.download);
-    expect(english).toContain("Price:");
   });
 });

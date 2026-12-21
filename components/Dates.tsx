@@ -2,11 +2,10 @@ import { getDictionary } from "../content/dictionary";
 import { CALENDAR_URL } from "../content/links";
 import type { Locale } from "../content/types";
 import { Calendar } from "./Calendar";
-import { PriceLine } from "./PriceLine";
 
 /**
  * The #dates section (#23), a parity port of the prototype: the h2 and the
- * Calendar island (venue switch, download link, lead, price, legend, month
+ * Calendar island (venue switch, download link, lead, legend, month
  * grid, Sister note). The section sits on the canvas background (the
  * prototype's `.section.dates` carries no `section--surface`).
  *
@@ -35,7 +34,6 @@ export function Dates({ locale }: { readonly locale: Locale }) {
         <Calendar
           copy={dict.dates}
           downloadUrl={CALENDAR_URL}
-          priceLine={<PriceLine locale={locale} />}
           switchAriaLabel={switchAriaLabel}
         />
       </div>

@@ -68,18 +68,10 @@ export interface LieuxCopy {
   venues: Record<VenueId, VenueCopy>;
 }
 
-export interface PriceCopy {
-  label: string;
-  withSubscription: string;
-  withoutSubscription: string;
-  unit: string;
-}
-
 export interface DatesCopy {
   title: string;
   download: string;
   lead: string;
-  price: PriceCopy;
   switch: Record<VenueId, string>;
   note: Record<VenueId, string | null>;
   legend: Record<ScheduleLabel, string>;
