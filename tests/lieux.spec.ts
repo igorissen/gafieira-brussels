@@ -83,6 +83,40 @@ for (const locale of LOCALES) {
       expect(errors).toEqual([]);
     });
 
+    test("keeps the card padding in the exported CSS (computed style)", async ({
+      page,
+    }) => {
+      await page.goto(locale.path);
+
+      // Regression: the card's bottom-padding utility sat directly against
+      // an interpolation in the class template literal, and the Tailwind
+      // scanner silently dropped that candidate from the production CSS —
+      // the class stayed in the HTML but the rule never reached the
+      // exported stylesheet, so the deployed cards rendered with no bottom
+      // padding. Assert the computed style, not the class attribute.
+      //
+      // Two constraints on this test:
+      // - Keep the utility's literal token out of this file (this comment
+      //   included): the scanner reads test files too, and a literal token
+      //   here would emit the very rule the bug drops, masking it.
+      // - Compare numerically: 1.7rem at the 16px root is 27.2px, but
+      //   WebKit reports 27.200001px, so an exact string match flakes.
+      // The top padding (1.5rem) is 24px.
+      const cards = page.locator("#lieux article");
+      await cards.nth(0).scrollIntoViewIfNeeded();
+      const top = await cards
+        .nth(0)
+        .evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
+      const bottoms = await cards.evaluateAll((els) =>
+        els.map((el) => parseFloat(getComputedStyle(el).paddingBottom)),
+      );
+      expect(top).toBeCloseTo(24, 1);
+      expect(bottoms).toHaveLength(2);
+      for (const bottom of bottoms) {
+        expect(bottom).toBeCloseTo(27.2, 1);
+      }
+    });
+
     test("reveals on scroll and honours reduced motion", async ({ page }) => {
       await page.goto(locale.path);
       for (const element of await page.locator("#lieux [data-reveal]").all()) {

@@ -48,11 +48,16 @@ export function Lieux({ locale }: { readonly locale: Locale }) {
           {CARD_ORDER.map((id, index) => {
             const venue = VENUES[id];
             const copy = dict.lieux.venues[id];
+            // The space before the interpolation in the class string below
+            // is load-bearing: the Tailwind scanner drops a class candidate
+            // that directly touches an interpolation, which silently keeps
+            // the rule out of the production CSS while the class stays in
+            // the HTML.
             return (
               <article
                 key={id}
                 data-reveal
-                className={`flex flex-col gap-[0.7rem] rounded-card border border-line bg-surface px-[1.6rem] pt-[1.5rem] pb-[1.7rem]${index === 1 ? " [--d:90ms]" : ""}`}
+                className={`flex flex-col gap-[0.7rem] rounded-card border border-line bg-surface px-[1.6rem] pt-[1.5rem] pb-[1.7rem] ${index === 1 ? "[--d:90ms]" : ""}`}
               >
                 <h3 className="m-0 font-display text-[1.4rem] leading-[1.15] font-medium">
                   {venue.name}
