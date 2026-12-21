@@ -19,18 +19,28 @@ services:
     previews:
       generation: automatic
     headers:
-      # Specific paths first. Rendering precedence is asserted on a preview
-      # before cutover; if the catch-all wins, drop it and accept Render's
-      # default `s-maxage=300` for HTML instead of shipping duplicate headers.
+      # Reference copy of the live dashboard configuration, verified
+      # 2026-12-21 with scripts/cutover-check.sh --live against
+      # https://gafieira.brussels (36/36 green). The Render dashboard's Headers section is
+      # authoritative for this service: editing this file and
+      # syncing/redeploying did not change the served headers, so keep the
+      # dashboard and this list in sync by hand (see "Header management" in
+      # docs/runbooks/render-cutover.md).
+      #
+      # No `/*` Cache-Control catch-all, deliberately. With one present,
+      # dashboard-saved rules intermittently lost precedence to it regardless
+      # of row order (observed 2026-12-21 across many save/redeploy cycles).
+      # With at most one Cache-Control rule matching any path, row order is
+      # irrelevant and behavior is stable. HTML falls through to Render's
+      # default `cache-control: public, max-age=0, s-maxage=300`, which the
+      # cutover checks accept. After any dashboard header edit, allow ~10
+      # minutes for propagation and edge caches before re-running checks.
       - path: /_next/static/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
       - path: /media/*
         name: Cache-Control
         value: public, max-age=604800
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
