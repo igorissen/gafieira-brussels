@@ -78,11 +78,14 @@ function lastDate(venue: VenueId): IsoDate {
 
 /**
  * One `Course` with two `CourseInstance`s (#10): the levels share one
- * discipline, schedule and price, so separate Courses would imply separate
- * enrollments. Dates derive from SCHEDULE — the single source — with one
- * editorial exception: The Sister publishes January–June "soon", so her
- * instance carries no `endDate` rather than claiming the season ends in
- * December. The integrity test locks the derived values to #10's table.
+ * discipline and schedule, so separate Courses would imply separate
+ * enrollments. Rates are deliberately absent from the structured data —
+ * they are quoted on request, not published (see
+ * docs/adr/0001-rates-quoted-on-request.md). Dates derive from SCHEDULE —
+ * the single source — with one editorial exception: The Sister publishes
+ * January–June "soon", so her instance carries no `endDate` rather than
+ * claiming the season ends in December. The integrity test locks the
+ * derived values to #10's table.
  */
 export const COURSE_INSTANCES: readonly CourseInstance[] = [
   {

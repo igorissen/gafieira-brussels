@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import { PROGRAMME, SCHEDULE } from "../content/schedule";
 import type { Programme } from "../content/schedule";
 import type {
@@ -25,8 +24,6 @@ const VENUE_ORDER: readonly VenueId[] = ["maalbeek", "sister"];
 interface CalendarProps {
   readonly copy: DatesCopy;
   readonly downloadUrl: string;
-  /** The structured price line, rendered between the lead and the legend. */
-  readonly priceLine: ReactNode;
   /** Accessible name for the venue switch group ("Lieu" / "Venue"). */
   readonly switchAriaLabel: string;
 }
@@ -55,7 +52,6 @@ interface LegendItem {
 export function Calendar({
   copy,
   downloadUrl,
-  priceLine,
   switchAriaLabel,
 }: CalendarProps) {
   const [venue, setVenue] = useState<VenueId>(DEFAULT_VENUE);
@@ -153,13 +149,6 @@ export function Calendar({
       >
         {copy.lead}
       </p>
-
-      <div
-        data-reveal
-        className="m-0 mb-[1.2rem] text-[0.98rem] leading-[1.6] text-muted"
-      >
-        {priceLine}
-      </div>
 
       <div data-reveal>
         <ul className="m-0 mb-[1.4rem] flex list-none flex-wrap items-baseline gap-[0.5rem_1.6rem] p-0">

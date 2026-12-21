@@ -81,10 +81,8 @@ for (const locale of LOCALES) {
       await expect(download).toHaveAttribute("rel", "noopener");
       await expect(download).toContainText(locale.downloadLabel);
 
-      // Lead and price.
+      // Lead.
       await expect(dates).toContainText(locale.leadPrefix);
-      await expect(dates).toContainText("10");
-      await expect(dates).toContainText("12");
 
       // Maalbeek legend: deux slots from PROGRAMME.
       await expect(dates).toContainText(locale.legendDebutant);

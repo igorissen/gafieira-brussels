@@ -69,12 +69,6 @@ export const fr = {
     title: "Dates des cours",
     download: "Ajouter au calendrier",
     lead: "Voici toutes les dates de la saison, de septembre à juin.",
-    price: {
-      label: "Tarif :",
-      withSubscription: "avec abonnement",
-      withoutSubscription: "sans abonnement.",
-      unit: "/h",
-    },
     switch: {
       maalbeek: "GC de Maalbeek",
       sister: "The Sister Brussels Café",
