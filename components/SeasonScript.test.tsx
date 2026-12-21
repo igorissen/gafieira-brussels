@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "../content/dictionary";
-import { SEASON_STORAGE_KEY, SUMMER_WINDOW } from "../content/season";
+import {
+  CAMPAIGNS,
+  SEASON_STORAGE_KEY,
+  SUMMER_WINDOW,
+} from "../content/season";
 import type { SeasonalSlot } from "../content/types";
 import { SeasonScript } from "./SeasonScript";
 
@@ -38,11 +42,27 @@ describe("SeasonScript", () => {
     expect(html).toContain("data-season-script");
   });
 
-  it("serializes the window from content/season.ts — no 7/8 month literals", () => {
+  it("serializes every campaign window from content/season.ts — no date literals", () => {
     const script = extractScript("fr");
-    expect(script).toContain(`"start":${SUMMER_WINDOW.start}`);
-    expect(script).toContain(`"end":${SUMMER_WINDOW.end}`);
-    expect(script).toContain(`"timeZone":"${SUMMER_WINDOW.timeZone}"`);
+    for (const w of CAMPAIGNS) {
+      const href = w.ctaHref === "#contact" ? 0 : JSON.stringify(w.ctaHref);
+      expect(script).toContain(
+        `[${w.start},${w.end},${JSON.stringify(w.campaign)},${href}]`,
+      );
+    }
+    expect(script).toContain(JSON.stringify(SUMMER_WINDOW.timeZone));
+  });
+
+  it("serializes the January strings that differ from summer, once", () => {
+    for (const locale of ["fr", "en"] as const) {
+      const script = extractScript(locale);
+      const dict = getDictionary(locale);
+      for (const slot of SLOTS) {
+        const january = JSON.stringify(dict.seasonal[slot].january2027);
+        const count = script.split(january).length - 1;
+        expect(count, `${locale}:${slot}`).toBe(1);
+      }
+    }
   });
 
   it("serializes the storage key from content/season.ts", () => {

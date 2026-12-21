@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PROGRAMME, SCHEDULE } from "../content/schedule";
+import {
+  PROGRAMME,
+  SCHEDULE,
+  discoveryDates,
+  kindOf,
+} from "../content/schedule";
 import type { Programme } from "../content/schedule";
 import { brusselsToday } from "../content/season";
 import type { BrusselsToday } from "../content/season";
@@ -32,7 +37,8 @@ interface CalendarProps {
 }
 
 interface LegendItem {
-  readonly dotVariant: "primary" | "alt";
+  /** `discovery` is a filled square: the whole day cell is coloured. */
+  readonly dotVariant: "primary" | "alt" | "discovery";
   readonly label: string;
   readonly detail: string;
 }
@@ -40,8 +46,8 @@ interface LegendItem {
 /**
  * The #dates calendar island (#23, the third CSS module of #9): the venue
  * switch with `gb.venue` persistence, the download link, the lead, the
- * legend, the month grid and the Sister partial-season note — everything
- * that changes when the venue changes.
+ * legend, the month grid, the discovery-initiation note and the Sister
+ * partial-season note — everything that changes when the venue changes.
  *
  * All copy arrives as props from the server (the SiteHeader pattern); the
  * schedule and programme data are imported from the content model. The
@@ -52,7 +58,9 @@ interface LegendItem {
  * (brusselsToday from content/season.ts) — the static export cannot know
  * "today" at build time — and fails closed to no highlight: outside the
  * displayed venue's schedule, or on any Intl failure, no month card and no
- * day cell is marked.
+ * day cell is marked. The same reading decides the discovery note: it
+ * shows until the venue's last discovery day has passed, and never before
+ * the clock is read (fail-closed).
  *
  * Keyboard: the venue switch buttons are real `<button>`s with
  * `aria-pressed`, so they are focusable and activatable by keyboard. The
@@ -111,8 +119,16 @@ export function Calendar({
   const programme = PROGRAMME[venue];
   const sessions = SCHEDULE[venue];
   const months = getSeasonMonths(sessions.map((s) => s.date));
-  const legend = deriveLegend(venue, programme, copy);
   const note = copy.note[venue];
+  const discoveryDays = discoveryDates(venue);
+  const lastDiscoveryDay = discoveryDays[discoveryDays.length - 1];
+  const discoveryNote = copy.discoveryNote[venue];
+  const showDiscoveryNote =
+    discoveryNote !== null &&
+    lastDiscoveryDay !== undefined &&
+    today !== null &&
+    today.iso <= lastDiscoveryDay;
+  const legend = deriveLegend(venue, programme, copy, discoveryDays.length > 0);
 
   // The current month card: the one whose year/month matches the Brussels
   // today. When today falls outside the venue's schedule no card matches —
@@ -121,13 +137,9 @@ export function Calendar({
     today !== null && month.year === today.year && month.month === today.month;
 
   // Index sessions by date for O(1) cell lookup.
-  const sessionsByDate = new Map<IsoDate, SessionKind | undefined>();
+  const sessionsByDate = new Map<IsoDate, SessionKind>();
   for (const session of sessions) {
-    if ("kind" in session) {
-      sessionsByDate.set(session.date, session.kind);
-    } else {
-      sessionsByDate.set(session.date, "class");
-    }
+    sessionsByDate.set(session.date, kindOf(session));
   }
 
   return (
@@ -181,6 +193,15 @@ export function Calendar({
         {copy.lead}
       </p>
 
+      {showDiscoveryNote && (
+        <p
+          data-discovery-note
+          className="m-0 mb-[1.4rem] max-w-[65ch] rounded-panel border border-accent bg-surface px-[1.2rem] py-[0.9rem] text-[0.95rem] leading-[1.6] font-semibold text-ink"
+        >
+          {discoveryNote}
+        </p>
+      )}
+
       <div data-reveal>
         <ul className="m-0 mb-[1.4rem] flex list-none flex-wrap items-baseline gap-[0.5rem_1.6rem] p-0">
           {legend.map((item, index) => (
@@ -189,8 +210,12 @@ export function Calendar({
               className="flex items-baseline gap-[0.5rem] text-[0.88rem] leading-[1.5] text-muted"
             >
               <span
-                className={`h-[10px] w-[10px] flex-none self-center rounded-full ${
-                  item.dotVariant === "primary" ? "bg-navy" : "bg-accent"
+                className={`h-[10px] w-[10px] flex-none self-center ${
+                  item.dotVariant === "discovery"
+                    ? "rounded-[3px] bg-accent"
+                    : item.dotVariant === "primary"
+                      ? "rounded-full bg-navy"
+                      : "rounded-full bg-accent"
                 }`}
               />
               <span>
@@ -236,11 +261,13 @@ export function Calendar({
                   const kindClass =
                     kind === undefined
                       ? styles.day
-                      : venue === "maalbeek"
-                        ? `${styles.day} ${styles.dayGc}`
-                        : kind === "practice"
-                          ? `${styles.day} ${styles.dayPractice}`
-                          : `${styles.day} ${styles.dayClass}`;
+                      : kind === "discovery"
+                        ? `${styles.day} ${styles.dayDiscovery}`
+                        : venue === "maalbeek"
+                          ? `${styles.day} ${styles.dayGc}`
+                          : kind === "practice"
+                            ? `${styles.day} ${styles.dayPractice}`
+                            : `${styles.day} ${styles.dayClass}`;
                   const className = isToday
                     ? `${kindClass} ${styles.dayToday}`
                     : kindClass;
@@ -285,14 +312,17 @@ export function Calendar({
  *   its time range on both weekly days (Monday and Thursday).
  * - A venue with `classDay` + `practiceDay` (sister): one combined item for
  *   the class day (all slots' time ranges), one for the practice day.
+ * - A venue whose schedule holds discovery days: one more item for the
+ *   discovery day, whatever the pattern above.
  */
 function deriveLegend(
   venue: VenueId,
   programme: Programme,
   copy: DatesCopy,
+  hasDiscoveryDays: boolean,
 ): LegendItem[] {
   const items: LegendItem[] = [];
-  const { classDay, practiceDay } = programme;
+  const { classDay, practiceDay, discoveryDay } = programme;
 
   if (practiceDay === undefined) {
     // Maalbeek pattern: one legend item per class-day slot, with weekdays.
@@ -327,6 +357,16 @@ function deriveLegend(
     });
   }
 
+  if (hasDiscoveryDays && discoveryDay !== undefined) {
+    for (const slot of discoveryDay) {
+      items.push({
+        dotVariant: "discovery",
+        label: copy.legend[slot.label],
+        detail: `${slot.start}–${slot.end}`,
+      });
+    }
+  }
+
   return items;
 }
 
@@ -337,6 +377,7 @@ function deriveLegend(
  * - Maalbeek: "Cours débutant 19:30–20:30 · Cours intermédiaire 20:30–21:30"
  * - Sister class: "Cours 19:30–20:30 · Pratique 20:30–21:30"
  * - Sister practice: "Pratique · 19:30–21:30"
+ * - Discovery day: "Initiation découverte + pratique 19:30–21:30"
  */
 function dayTooltip(
   venue: VenueId,
@@ -344,7 +385,13 @@ function dayTooltip(
   programme: Programme,
   copy: DatesCopy,
 ): string {
-  const { classDay, practiceDay } = programme;
+  const { classDay, practiceDay, discoveryDay } = programme;
+
+  if (kind === "discovery" && discoveryDay) {
+    return discoveryDay
+      .map((slot) => `${copy.legend[slot.label]} ${slot.start}–${slot.end}`)
+      .join(" · ");
+  }
 
   if (venue === "sister" && kind === "practice" && practiceDay) {
     const times = practiceDay

@@ -2,8 +2,15 @@ export type Locale = "fr" | "en";
 
 export type VenueId = "maalbeek" | "sister";
 
-/** The teaching year: a regular season, or the summer offer that replaces five strings. */
-export type Season = "regular" | "summer";
+/**
+ * A discovery campaign (see GLOSSARY.md): a span of days during which five
+ * strings promote the discovery initiation. Summer recurs every year;
+ * `january2027` is one-off.
+ */
+export type Campaign = "summer" | "january2027";
+
+/** The copy variant on screen: the regular strings, or a campaign's. */
+export type Season = "regular" | Campaign;
 
 /** A copy position whose text is swapped before paint, in summer. */
 export type SeasonalSlot =
@@ -11,10 +18,18 @@ export type SeasonalSlot =
 
 /** The labels a calendar legend, a day tooltip or a cell style can derive from. */
 export type ScheduleLabel =
-  "cours" | "coursavance" | "pratique" | "debutant" | "intermediaire";
+  | "cours"
+  | "coursavance"
+  | "pratique"
+  | "debutant"
+  | "intermediaire"
+  | "decouverte";
 
-/** One dated occurrence at a venue. */
-export type SessionKind = "class" | "practice";
+/**
+ * One dated occurrence at a venue. A `discovery` day replaces the venue's
+ * usual class day with a discovery initiation.
+ */
+export type SessionKind = "class" | "practice" | "discovery";
 
 /** `YYYY-MM-DD`: sorts lexicographically and never shifts with the local timezone. */
 export type IsoDate = `${number}-${number}-${number}`;
@@ -74,6 +89,11 @@ export interface DatesCopy {
   lead: string;
   switch: Record<VenueId, string>;
   note: Record<VenueId, string | null>;
+  /**
+   * Shown above the calendar until the venue's last discovery day has
+   * passed (Brussels time); null for a venue without one.
+   */
+  discoveryNote: Record<VenueId, string | null>;
   legend: Record<ScheduleLabel, string>;
   months: readonly string[];
   /** Monday-first, so the calendar grid and its legend share one ordering. */
@@ -105,6 +125,10 @@ export interface MetaCopy {
   courseDescription: string;
   /** JSON-LD `areaServed` city name ("Bruxelles" / "Brussels"). */
   areaServedName: string;
+  /** JSON-LD `Event.name` of a discovery initiation. */
+  discoveryEventName: string;
+  /** JSON-LD `Event.description` of a discovery initiation. */
+  discoveryEventDescription: string;
 }
 
 /**

@@ -38,6 +38,9 @@ for (const locale of LOCALES) {
     }) => {
       const errors = collectConsoleErrors(page);
 
+      // Pinned to a day outside every discovery campaign (2027-01-15 12:00
+      // Brussels), so the regular copy holds whatever today's date is.
+      await page.clock.setFixedTime(new Date("2027-01-15T11:00:00Z"));
       const response = await page.goto(locale.path);
       expect(response?.status()).toBe(200);
 

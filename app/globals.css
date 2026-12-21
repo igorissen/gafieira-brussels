@@ -150,7 +150,7 @@
     display: none;
   }
 
-  html[data-season="summer"] [data-optout] {
+  html[data-season]:not([data-season="regular"]) [data-optout] {
     display: flex;
   }
 }

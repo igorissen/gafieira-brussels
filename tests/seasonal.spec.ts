@@ -35,6 +35,13 @@ const LOCALES = [
       "lieux.note": "L'initiation découverte gratuite a lieu cet été.",
       "contact.intro": "Une question sur l'initiation découverte ?",
     },
+    january2027: {
+      "cta.header": "Initiation découverte gratuite",
+      "hero.subhead": "Les 4 et 7 janvier, découvrez la Samba de Gafieira",
+      "cta.hero": "Venez essayer gratuitement",
+      "lieux.note": "Initiation découverte gratuite les 4 et 7 janvier",
+      "contact.intro": "Une question sur l'initiation découverte ?",
+    },
     optoutText: "Vous préférez simplement des informations sur les cours ?",
     optoutLink: "Informations sur les cours",
     heroTitle: "Samba de Gafieira à Bruxelles",
@@ -55,6 +62,13 @@ const LOCALES = [
       "lieux.note": "The free discovery initiation takes place this summer.",
       "contact.intro": "Questions about the discovery initiation?",
     },
+    january2027: {
+      "cta.header": "Free discovery initiation",
+      "hero.subhead": "On 4 and 7 January, discover Samba de Gafieira",
+      "cta.hero": "Come try it for free",
+      "lieux.note": "Free discovery initiation on 4 and 7 January",
+      "contact.intro": "Questions about the discovery initiation?",
+    },
     optoutText: "Just want info about the classes?",
     optoutLink: "Class information",
     heroTitle: "Samba de Gafieira in Brussels",
@@ -65,7 +79,7 @@ const LOCALES = [
 async function expectSeason(
   page: import("@playwright/test").Page,
   locale: (typeof LOCALES)[number],
-  variant: "regular" | "summer",
+  variant: "regular" | "summer" | "january2027",
 ) {
   const expected = locale[variant];
   // cta.header appears twice (header + mobile menu); both must match.
@@ -86,6 +100,20 @@ async function expectSeason(
   await expect(page.locator('[data-seasonal="contact.intro"]')).toContainText(
     expected["contact.intro"],
   );
+}
+
+/** Assert where the three seasonal buttons (header ×2, hero) point. */
+async function expectCtaHref(
+  page: import("@playwright/test").Page,
+  href: "#contact" | "#dates",
+) {
+  const ctas = page.locator(
+    'a[data-seasonal="cta.header"], a[data-seasonal="cta.hero"]',
+  );
+  await expect(ctas).toHaveCount(3);
+  for (let i = 0; i < 3; i++) {
+    await expect(ctas.nth(i)).toHaveAttribute("href", href);
+  }
 }
 
 for (const locale of LOCALES) {
@@ -238,6 +266,77 @@ for (const locale of LOCALES) {
       await freshContext.close();
 
       expect(errors).toEqual([]);
+    });
+
+    test("Dec 20 23:59 Brussels → regular", async ({ page }) => {
+      // Brussels is UTC+1 in winter.
+      await page.clock.setFixedTime(new Date("2026-12-20T22:59:00Z"));
+      await page.goto(locale.path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "regular",
+      );
+      await expectSeason(page, locale, "regular");
+      await expectCtaHref(page, "#contact");
+    });
+
+    test("Dec 21 00:00 Brussels → January campaign: copy swapped, buttons lead to the dates", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      await page.clock.setFixedTime(new Date("2026-12-20T23:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "january2027",
+      );
+      await expectSeason(page, locale, "january2027");
+      await expectCtaHref(page, "#dates");
+      await expect(page.locator("[data-optout]")).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test("Jan 7 23:59 Brussels → January campaign", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2027-01-07T22:59:00Z"));
+      await page.goto(locale.path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "january2027",
+      );
+      await expectSeason(page, locale, "january2027");
+    });
+
+    test("Jan 8 00:00 Brussels → regular, buttons back on contact", async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date("2027-01-07T23:00:00Z"));
+      await page.goto(locale.path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "regular",
+      );
+      await expectSeason(page, locale, "regular");
+      await expectCtaHref(page, "#contact");
+      await expect(page.locator("[data-optout]")).toBeHidden();
+    });
+
+    test("January opt-out restores the regular copy and the contact buttons", async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date("2027-01-04T10:00:00Z"));
+      await page.goto(locale.path);
+      await expectCtaHref(page, "#dates");
+
+      await page.locator("[data-optout] button").click();
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "regular",
+      );
+      await expectSeason(page, locale, "regular");
+      await expectCtaHref(page, "#contact");
+      await expect(page.locator("[data-optout]")).toBeHidden();
     });
 
     test("no-JS: regular copy, no opt-out control, no data-season", async ({
