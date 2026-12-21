@@ -235,7 +235,12 @@ before Phase 2.
 - Whether `/en` 301s or serves 200 (a directory may beat the rule).
 - Whether `404.html` is served with a 404 status by Render.
 - Whether the specific `Cache-Control` paths beat the `/*` catch-all.
-- The exact PR-preview URL pattern — read it from the PR, never construct it.
 - Whether TLS is reused or re-issued during the move (the `openssl` check
   covers it).
 - Whether the auto-added `www` counts against Hobby's 2-domain allowance.
+
+Confirmed on PR #23 (2026-12-21): the PR-preview URL pattern is
+`https://gafieira-brussels-pr-<pr-number>.onrender.com`, live ~3.5 minutes after
+the PR opens and sending `X-Robots-Tag: noindex`. Render posts no comment or
+status on the PR, so the URL is constructed from this pattern — e.g. the Preview
+line in the PR body (see AGENTS.md) — never read from the PR.
