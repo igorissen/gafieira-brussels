@@ -42,8 +42,8 @@ stop and record it on the ticket rather than improvising.
 - NS is **Combell**. There is no Cloudflare zone to pause; `server: cloudflare`
   on responses is Render's own CDN. `www` → apex is Render's automatic
   pairing, not a DNS redirect.
-- The apex ALIAS is a Combell `TYPE65402` record →
-  `gafieira-brussels-website.onrender.com`; TTL 3600.
+- The apex ALIAS was a Combell `TYPE65402` record → the old service's
+  `onrender.com` hostname; TTL 3600.
 - A **stale Combell A record `217.21.190.139`** is live and serves a 2017 nginx
   page over plain HTTP. It must be deleted. No AAAA records exist.
 - Every `onrender.com` site resolves to Render's shared edge

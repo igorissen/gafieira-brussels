@@ -9,12 +9,10 @@ site. There is no Node runtime, no middleware and no request-time work.
 
 ## Status
 
-Build in progress, slice by slice behind one PR each. The design system, the
-content model, the media pipeline and the app shell (metadata, header, footer,
-reveal, CI) have landed; the sections follow. The decisions this repository
-implements are recorded on the migration map:
-
-**https://github.com/igorissen/gafieira-brussels-website/issues/1**
+Live at <https://gafieira.brussels>. All sections have landed and the export
+passed a full parity pass against the previous site (see
+[docs/parity-checklist.md](docs/parity-checklist.md)); the Render cutover is
+done. Changes land on `main` by PR, and Render auto-deploys each merge.
 
 ## Commands
 
