@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { brusselsMMDD, brusselsToday, seasonFor, SUMMER_WINDOW } from "./season";
+import {
+  brusselsMMDD,
+  brusselsToday,
+  seasonFor,
+  SUMMER_WINDOW,
+} from "./season";
 
 /*
  * Unit tests for the seasonal window (#6, #25). The four boundary instants
