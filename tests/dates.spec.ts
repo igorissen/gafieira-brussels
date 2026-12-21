@@ -28,6 +28,7 @@ const LOCALES = [
     legendPratique: "Pratique",
     sisterNote: "Les dates de janvier à juin seront annoncées prochainement.",
     september: "septembre",
+    december: "décembre",
     monday: "lun.",
   },
   {
@@ -44,6 +45,7 @@ const LOCALES = [
     legendPratique: "Practice",
     sisterNote: "January to June dates will be announced soon.",
     september: "September",
+    december: "December",
     monday: "Mon",
   },
 ] as const;
@@ -208,6 +210,61 @@ for (const locale of LOCALES) {
       await page.keyboard.press(" ");
       await expect(maalbeekButton).toHaveAttribute("aria-pressed", "true");
       await expect(dates.locator("article")).toHaveCount(10);
+    });
+
+    test("highlights the current month card and today's cell (Brussels clock)", async ({
+      page,
+    }) => {
+      // Fixed at 2026-12-21 13:00 Brussels (12:00 UTC, winter time). The
+      // clock is faked before navigation so the mount effect reads it.
+      await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      // Exactly one current month card: December 2026.
+      const currentMonths = dates.locator("article[aria-current]");
+      await expect(currentMonths).toHaveCount(1);
+      await expect(currentMonths.first()).toContainText(locale.december);
+      await expect(currentMonths.first()).toContainText("2026");
+
+      // Exactly one "today" cell: the 21st, marked for assistive tech.
+      const todayCells = dates.locator('[aria-current="date"]');
+      await expect(todayCells).toHaveCount(1);
+      await expect(todayCells.first()).toHaveText("21");
+    });
+
+    test("shows no current-month highlight outside the season (fail-closed)", async ({
+      page,
+    }) => {
+      // 2027-07-15: the summer break, outside both venues' schedules.
+      await page.clock.setFixedTime(new Date("2027-07-15T12:00:00Z"));
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      await expect(dates.locator("article[aria-current]")).toHaveCount(0);
+      await expect(dates.locator('[aria-current="date"]')).toHaveCount(0);
+    });
+
+    test("marks no current month for a venue whose season has ended", async ({
+      page,
+    }) => {
+      // 2027-01-15: maalbeek's schedule runs to Jun 2027, the Sister's ended
+      // in Dec 2026 — the Sister grid shows no current month.
+      await page.clock.setFixedTime(new Date("2027-01-15T12:00:00Z"));
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      await expect(dates.locator("article[aria-current]")).toHaveCount(1);
+
+      await dates
+        .locator("[role=group] button", { hasText: locale.sisterLabel })
+        .click();
+      await expect(dates.locator("article")).toHaveCount(4);
+      await expect(dates.locator("article[aria-current]")).toHaveCount(0);
+      await expect(dates.locator('[aria-current="date"]')).toHaveCount(0);
     });
 
     test("reveals on scroll and honours reduced motion", async ({ page }) => {

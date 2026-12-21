@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brusselsMMDD, seasonFor, SUMMER_WINDOW } from "./season";
+import { brusselsMMDD, brusselsToday, seasonFor, SUMMER_WINDOW } from "./season";
 
 /*
  * Unit tests for the seasonal window (#6, #25). The four boundary instants
@@ -25,6 +25,31 @@ describe("brusselsMMDD", () => {
 
   it("returns null for an invalid date", () => {
     expect(brusselsMMDD(new Date(NaN))).toBeNull();
+  });
+});
+
+describe("brusselsToday", () => {
+  it("computes the Brussels calendar date regardless of the process timezone", () => {
+    // 2027-07-15 12:00 Brussels = 2027-07-15T10:00:00Z
+    expect(brusselsToday(new Date("2027-07-15T10:00:00Z"))).toEqual({
+      year: 2027,
+      month: 6,
+      iso: "2027-07-15",
+    });
+  });
+
+  it("follows Brussels across the year boundary, not the visitor's clock", () => {
+    // 2027-01-01 00:30 Brussels = 2026-12-31T23:30:00Z — still Dec 31 18:30
+    // in New York, but the Brussels date has already rolled over.
+    expect(brusselsToday(new Date("2026-12-31T23:30:00Z"))).toEqual({
+      year: 2027,
+      month: 0,
+      iso: "2027-01-01",
+    });
+  });
+
+  it("returns null for an invalid date", () => {
+    expect(brusselsToday(new Date(NaN))).toBeNull();
   });
 });
 

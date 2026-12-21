@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { PROGRAMME, SCHEDULE } from "../content/schedule";
 import type { Programme } from "../content/schedule";
+import { brusselsToday } from "../content/season";
+import type { BrusselsToday } from "../content/season";
 import type {
   DatesCopy,
   IsoDate,
@@ -10,6 +12,7 @@ import type {
   VenueId,
 } from "../content/types";
 import { getSeasonMonths } from "../lib/calendar";
+import type { CalendarMonth } from "../lib/calendar";
 import styles from "./Calendar.module.css";
 
 /** The localStorage key the prototype uses to persist the venue choice. */
@@ -45,6 +48,12 @@ interface LegendItem {
  * month-grid geometry comes from the pure `lib/calendar.ts` functions; the
  * day-cell styling lives in Calendar.module.css.
  *
+ * The current-month highlight reads the Brussels wall clock once on mount
+ * (brusselsToday from content/season.ts) — the static export cannot know
+ * "today" at build time — and fails closed to no highlight: outside the
+ * displayed venue's schedule, or on any Intl failure, no month card and no
+ * day cell is marked.
+ *
  * Keyboard: the venue switch buttons are real `<button>`s with
  * `aria-pressed`, so they are focusable and activatable by keyboard. The
  * month grid is a static read-only display — no per-day interaction.
@@ -55,6 +64,9 @@ export function Calendar({
   switchAriaLabel,
 }: CalendarProps) {
   const [venue, setVenue] = useState<VenueId>(DEFAULT_VENUE);
+  // The Brussels "today" for the current-month highlight; null until the
+  // mount effect runs (and on any Intl failure — fail-closed).
+  const [today, setToday] = useState<BrusselsToday | null>(null);
 
   // Hydrate the stored venue after mount (the prototype reads localStorage
   // synchronously; we defer to an effect to avoid a hydration mismatch).
@@ -74,6 +86,19 @@ export function Calendar({
     hydrate();
   }, []);
 
+  // The current-month highlight is computed once on mount: the exported
+  // HTML is built ahead of time, so "today" only exists in the visitor's
+  // browser. The setState is wrapped in a callback, matching the venue
+  // hydration above, to satisfy the react-hooks/set-state-in-effect rule.
+  // No timer: a page left open across a month boundary keeps its first
+  // reading until reload, like the pre-paint season script.
+  useEffect(() => {
+    const hydrate = () => {
+      setToday(brusselsToday(new Date()));
+    };
+    hydrate();
+  }, []);
+
   const selectVenue = (next: VenueId) => {
     setVenue(next);
     try {
@@ -88,6 +113,12 @@ export function Calendar({
   const months = getSeasonMonths(sessions.map((s) => s.date));
   const legend = deriveLegend(venue, programme, copy);
   const note = copy.note[venue];
+
+  // The current month card: the one whose year/month matches the Brussels
+  // today. When today falls outside the venue's schedule no card matches —
+  // fail-closed, no highlight.
+  const isCurrentMonth = (month: CalendarMonth) =>
+    today !== null && month.year === today.year && month.month === today.month;
 
   // Index sessions by date for O(1) cell lookup.
   const sessionsByDate = new Map<IsoDate, SessionKind | undefined>();
@@ -174,7 +205,12 @@ export function Calendar({
           {months.map((month) => (
             <article
               key={`${month.year}-${month.month}`}
-              className={styles.month}
+              className={
+                isCurrentMonth(month)
+                  ? `${styles.month} ${styles.monthCurrent}`
+                  : styles.month
+              }
+              aria-current={isCurrentMonth(month) ? "true" : undefined}
             >
               <h3 className={styles.monthName}>
                 {copy.months[month.month]}{" "}
@@ -196,7 +232,8 @@ export function Calendar({
                     );
                   }
                   const kind = sessionsByDate.get(cell.date);
-                  const className =
+                  const isToday = today !== null && cell.date === today.iso;
+                  const kindClass =
                     kind === undefined
                       ? styles.day
                       : venue === "maalbeek"
@@ -204,12 +241,20 @@ export function Calendar({
                         : kind === "practice"
                           ? `${styles.day} ${styles.dayPractice}`
                           : `${styles.day} ${styles.dayClass}`;
+                  const className = isToday
+                    ? `${kindClass} ${styles.dayToday}`
+                    : kindClass;
                   const title =
                     kind === undefined
                       ? undefined
                       : dayTooltip(venue, kind, programme, copy);
                   return (
-                    <span key={index} className={className} title={title}>
+                    <span
+                      key={index}
+                      className={className}
+                      title={title}
+                      aria-current={isToday ? "date" : undefined}
+                    >
                       {cell.dayOfMonth}
                     </span>
                   );

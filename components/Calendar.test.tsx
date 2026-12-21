@@ -95,6 +95,14 @@ describe("Calendar", () => {
     expect(html).not.toContain(fr.dates.note.sister ?? "");
   });
 
+  it("renders no current-month highlight in the server markup", () => {
+    // The static export cannot know "today" at build time; the highlight is
+    // computed once on mount (Playwright covers the runtime behaviour).
+    // Fail-closed SSR: no aria-current anywhere in the initial HTML, so a
+    // no-JS visitor never sees a stale or misleading mark.
+    expect(html).not.toContain("aria-current");
+  });
+
   it("renders the English copy from the English dictionary", () => {
     const english = renderCalendar("en");
     expect(english).toContain('aria-label="Venue"');
