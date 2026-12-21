@@ -45,4 +45,6 @@ npm run format  # Prettier, write
 ## Deploy
 
 `render.yaml` describes the Render static site. `docs/runbooks/render-cutover.md`
-is the cutover runbook the human executes.
+is the cutover runbook the human executes. Response headers are managed in the
+Render dashboard (a blueprint sync does not apply them); `render.yaml` carries
+a reference copy — see the runbook's "Header management" section.

@@ -11,13 +11,13 @@ dashboard; every code-side artefact is committed and linked here.
 
 ## Ownership
 
-| Area                                       | Owner                     | Scope                                                                       |
-| ------------------------------------------ | ------------------------- | --------------------------------------------------------------------------- |
-| Repo, `render.yaml`, check script, runbook | agent                     | change by PR only                                                           |
-| Render dashboard                           | human                     | create the service, add/remove domains, Verify, delete the old service      |
-| Combell DNS                                | human                     | delete the stale A record, edit ALIAS and `www`, add the Search Console TXT |
-| Google Search Console                      | human (teacher's account) | verify the domain property, submit the sitemap                              |
-| Merge to `main`                            | human                     | review the PR; Render auto-deploys on merge                                 |
+| Area                                       | Owner                     | Scope                                                                                    |
+| ------------------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------- |
+| Repo, `render.yaml`, check script, runbook | agent                     | change by PR only                                                                        |
+| Render dashboard                           | human                     | create the service, add/remove domains, Verify, response headers, delete the old service |
+| Combell DNS                                | human                     | delete the stale A record, edit ALIAS and `www`, add the Search Console TXT              |
+| Google Search Console                      | human (teacher's account) | verify the domain property, submit the sitemap                                           |
+| Merge to `main`                            | human                     | review the PR; Render auto-deploys on merge                                              |
 
 Nothing in this runbook needs the agent during the window. If a step fails,
 stop and record it on the ticket rather than improvising.
@@ -86,8 +86,10 @@ stop and record it on the ticket rather than improvising.
 7. **Create the service from the blueprint.** Render → **New → Blueprint** →
    select `igorissen/gafieira-brussels`, branch `main` → service
    `gafieira-brussels` appears → apply. The build command, publish path, env
-   var, headers, routes and previews come from `render.yaml`; the service is
+   var, routes and previews come from `render.yaml`; the service is
    created **without a custom domain**. Record the `onrender.com` URL.
+   **Headers are set separately in the dashboard** — a blueprint sync was
+   observed (2026-12-21) not to apply them; see "Header management" below.
 8. **Verify on the preview only** —
    `./scripts/cutover-check.sh https://<service>.onrender.com --preview`, plus
    the manual list in Phase 3. Fix anything red before touching DNS, with two
@@ -170,8 +172,51 @@ Record the chosen date on the ticket.
     public `onrender.com` URL should stop answering.
 28. **Delete the old service.**
 29. Re-check Combell: no stale A/AAAA, ALIAS → the new host, MX/TXT untouched.
-30. No temporary dashboard headers were added, so nothing to remove. If one
-    ever was, remove it and re-sync the blueprint.
+30. Dashboard headers are the live mechanism, not a temporary measure — see
+    "Header management" below. If the dashboard list and `render.yaml`'s
+    reference copy ever diverge, reconcile them in a PR.
+
+## Header management (post-cutover, verified 2026-12-21)
+
+The Render dashboard's **Headers** section is authoritative for this service.
+Editing `render.yaml` and syncing/redeploying was observed not to change the
+served headers; `render.yaml` carries a reference copy that must be kept in
+sync by hand (repo changes by PR, dashboard changes by the human).
+
+The live list, verified green with
+`./scripts/cutover-check.sh https://gafieira.brussels --live` (36/36):
+
+| Path              | Name                        | Value                                      |
+| ----------------- | --------------------------- | ------------------------------------------ |
+| `/_next/static/*` | `Cache-Control`             | `public, max-age=31536000, immutable`      |
+| `/media/*`        | `Cache-Control`             | `public, max-age=604800`                   |
+| `/*`              | `X-Content-Type-Options`    | `nosniff`                                  |
+| `/*`              | `Referrer-Policy`           | `strict-origin-when-cross-origin`          |
+| `/*`              | `X-Frame-Options`           | `DENY`                                     |
+| `/*`              | `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` |
+| `/*`              | `Strict-Transport-Security` | `max-age=31536000`                         |
+
+Rules this list encodes, learned the hard way on 2026-12-21:
+
+- **Never two `Cache-Control` rules matching the same path.** With a `/*`
+  catch-all present, the specific rules intermittently lost precedence to it
+  regardless of row order (first-match, last-match and reversed orders were
+  all tried across many save/redeploy cycles). With at most one
+  `Cache-Control` rule per path, row order is irrelevant and behavior is
+  stable. HTML therefore falls through to Render's default
+  `cache-control: public, max-age=0, s-maxage=300` — the edge may serve HTML
+  up to 5 minutes stale after a deploy.
+- **After any dashboard header edit, wait ~10 minutes** before re-running the
+  checks: config propagation and Render's edge cache lag, and a red check
+  immediately after a save is usually stale, not wrong.
+- **Pre-cutover verification has a blind spot.** Checks run against the
+  `onrender.com` URL cannot catch custom-domain-only header gaps: Render
+  injects its own `Strict-Transport-Security: max-age=315360000;
+includeSubdomains; preload` on `*.onrender.com` (which satisfies the
+  check's HSTS pattern) while the custom domain gets nothing unless the
+  dashboard rule exists. Always re-run with `--live` against the custom
+  domain after the DNS swap (step 19) — that is what caught the missing HSTS
+  rule on 2026-12-21.
 
 ## Rollback
 
@@ -204,25 +249,25 @@ rollback means a fresh cutover.
 
 ## Verification matrix
 
-| Check             | Expected                                    | How                   |
-| ----------------- | ------------------------------------------- | --------------------- |
-| Apex              | 200, `rndr-id`                              | script                |
-| `http://` apex    | 301 → `https://`                            | script                |
-| `www`             | 301 → apex, one hop                         | script (`--live`)     |
-| `/fr`, `/fr/`     | 301 → `/`                                   | script                |
-| Bare `/en`        | 301 → `/en/`, or 200 with `/en/` canonical  | script                |
-| Canonicals        | trailing-slash absolute, self-referencing   | script                |
-| Hreflang          | `fr-BE`, `en`, `x-default`                  | script + Rich Results |
-| HTML cache        | `max-age=0, must-revalidate`                | script                |
-| `/_next/static/*` | `max-age=31536000, immutable`               | script                |
-| `/media/*`        | `max-age=604800`                            | script                |
-| MP4               | 206 + `content-range`                       | script                |
-| Missing path      | real 404 page, status 404                   | script                |
-| `robots.txt`      | 200, sitemap line                           | script                |
-| `sitemap.xml`     | 200, two URLs + alternates                  | script                |
-| Security headers  | nosniff, referrer, frame, permissions, HSTS | script                |
-| Noindex           | present on preview, absent on live          | script                |
-| TLS               | valid chain, hostname, > 1 day left         | script                |
+| Check             | Expected                                         | How                   |
+| ----------------- | ------------------------------------------------ | --------------------- |
+| Apex              | 200, `rndr-id`                                   | script                |
+| `http://` apex    | 301 → `https://`                                 | script                |
+| `www`             | 301 → apex, one hop                              | script (`--live`)     |
+| `/fr`, `/fr/`     | 301 → `/`                                        | script                |
+| Bare `/en`        | 301 → `/en/`, or 200 with `/en/` canonical       | script                |
+| Canonicals        | trailing-slash absolute, self-referencing        | script                |
+| Hreflang          | `fr-BE`, `en`, `x-default`                       | script + Rich Results |
+| HTML cache        | `max-age=0` (Render default adds `s-maxage=300`) | script                |
+| `/_next/static/*` | `max-age=31536000, immutable`                    | script                |
+| `/media/*`        | `max-age=604800`                                 | script                |
+| MP4               | 206 + `content-range`                            | script                |
+| Missing path      | real 404 page, status 404                        | script                |
+| `robots.txt`      | 200, sitemap line                                | script                |
+| `sitemap.xml`     | 200, two URLs + alternates                       | script                |
+| Security headers  | nosniff, referrer, frame, permissions, HSTS      | script                |
+| Noindex           | present on preview, absent on live               | script                |
+| TLS               | valid chain, hostname, > 1 day left              | script                |
 
 ## Unconfirmed on purpose — assert, don't assume
 
