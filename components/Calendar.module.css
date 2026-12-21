@@ -127,6 +127,17 @@
 }
 
 /*
+ * A discovery day (either venue): solid accent, navy number. Filled rather
+ * than dotted so it stands apart from a Maalbeek class day, and paired with
+ * the square legend swatch.
+ */
+.dayDiscovery {
+  background: var(--color-accent);
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+/*
  * The current month card: accent border and a tinted surface so the visitor
  * can spot "now" at a glance. Applied once on mount from the Brussels wall
  * clock; absent when today falls outside the venue's schedule (fail-closed).

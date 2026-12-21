@@ -116,4 +116,32 @@ describe("Calendar", () => {
     expect(english).toContain(en.dates.months[8]); // September
     expect(english).toContain(en.dates.weekdays[0]); // Mon
   });
+
+  it("adds a discovery initiation legend item for maalbeek (19:30–21:30)", () => {
+    const html = renderCalendar("fr");
+    expect(html).toContain(fr.dates.legend.decouverte);
+    expect(html).toContain("19:30–21:30");
+    const english = renderCalendar("en");
+    expect(english).toContain(en.dates.legend.decouverte);
+  });
+
+  it("titles a discovery day with the single discovery slot", () => {
+    const html = renderCalendar("en");
+    const title = `${en.dates.legend.decouverte} 19:30–21:30`;
+    // 4 and 7 January, nowhere else.
+    expect(html.split(`title="${title}"`).length - 1).toBe(2);
+  });
+
+  it("keeps 18 and 21 January as beginner + intermediate class days", () => {
+    const html = renderCalendar("en");
+    const classTitle = `${en.dates.legend.debutant} 19:30–20:30 · ${en.dates.legend.intermediaire} 20:30–21:30`;
+    // 36 Maalbeek dates, two of them discovery days.
+    expect(html.split(`title="${classTitle}"`).length - 1).toBe(34);
+  });
+
+  it("does not render the discovery note before the Brussels clock is read", () => {
+    // Fail-closed: the server render has no "today", so no note.
+    const html = renderCalendar("en");
+    expect(html).not.toContain("data-discovery-note");
+  });
 });

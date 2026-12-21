@@ -1,8 +1,8 @@
-import type { IsoDate, Season } from "./types";
+import type { Campaign, IsoDate, Season } from "./types";
 
 /*
  * The seasonal switch (#6, #25) and the Brussels wall clock. One module owns
- * the summer window, the storage key and the Brussels date readings
+ * the discovery-campaign windows, the storage key and the Brussels date readings
  * (brusselsMMDD, brusselsToday); the inline pre-paint script (SeasonScript)
  * and every test import from here, so the window and the timezone are never
  * duplicated.
@@ -12,6 +12,9 @@ import type { IsoDate, Season } from "./types";
  * clock. A visitor in New York at Jul 1 00:30 Brussels sees summer even
  * though their clock says June 30. Any Intl or storage failure fails closed
  * to "regular": the free offer is never shown outside the window.
+ *
+ * Summer is one discovery campaign (see GLOSSARY.md); CAMPAIGNS lists every
+ * campaign, including one-off windows tied to a calendar year.
  */
 
 export const SUMMER_WINDOW = {
@@ -21,6 +24,43 @@ export const SUMMER_WINDOW = {
   end: 831,
   timeZone: "Europe/Brussels",
 } as const;
+
+/**
+ * One discovery campaign's window. A yearly window gives its bounds as MMDD
+ * (701 = Jul 1); a one-off window as YYYYMMDD (20270107 = 7 Jan 2027). Both
+ * bounds are inclusive, in Europe/Brussels days.
+ */
+export interface CampaignWindow {
+  readonly campaign: Campaign;
+  readonly start: number;
+  readonly end: number;
+  /** Where the header and hero buttons point during the campaign. */
+  readonly ctaHref: "#contact" | "#dates";
+}
+
+/** A bound below this is MMDD (yearly); at or above it, YYYYMMDD (one-off). */
+export const YEARLY_BOUND_LIMIT = 10000;
+
+/**
+ * Every discovery campaign, checked in order: the first window containing
+ * today wins. The January 2027 discovery initiations at GC de Maalbeek are
+ * on the calendar, so its buttons lead there; there is nothing to sign up
+ * for.
+ */
+export const CAMPAIGNS: readonly CampaignWindow[] = [
+  {
+    campaign: "summer",
+    start: SUMMER_WINDOW.start,
+    end: SUMMER_WINDOW.end,
+    ctaHref: "#contact",
+  },
+  {
+    campaign: "january2027",
+    start: 20261221,
+    end: 20270107,
+    ctaHref: "#dates",
+  },
+];
 
 /** sessionStorage key for the per-tab, one-way opt-out (#6). */
 export const SEASON_STORAGE_KEY = "gb.season";
@@ -95,15 +135,35 @@ export function brusselsToday(now: Date): BrusselsToday | null {
 }
 
 /**
+ * The Brussels date as a YYYYMMDD integer. Returns null on any Intl
+ * failure — the caller fails closed to "regular".
+ */
+export function brusselsYMD(now: Date): number | null {
+  const parts = brusselsDateParts(now);
+  return parts === null
+    ? null
+    : parts.year * 10000 + parts.month * 100 + parts.day;
+}
+
+/** The campaign window containing an instant, or null outside every one. */
+export function campaignAt(now: Date): CampaignWindow | null {
+  const ymd = brusselsYMD(now);
+  if (ymd === null) return null;
+  return (
+    CAMPAIGNS.find((window) => {
+      const day =
+        window.start < YEARLY_BOUND_LIMIT ? ymd % YEARLY_BOUND_LIMIT : ymd;
+      return day >= window.start && day <= window.end;
+    }) ?? null
+  );
+}
+
+/**
  * The season for an instant, given whether the visitor has opted out in
- * this tab. Opt-out wins inside the window; outside the window it is always
- * "regular". Fail-closed: an Intl error means "regular".
+ * this tab. Opt-out wins inside a campaign; outside every campaign it is
+ * always "regular". Fail-closed: an Intl error means "regular".
  */
 export function seasonFor(now: Date, optedOut: boolean): Season {
   if (optedOut) return "regular";
-  const mmdd = brusselsMMDD(now);
-  if (mmdd === null) return "regular";
-  return mmdd >= SUMMER_WINDOW.start && mmdd <= SUMMER_WINDOW.end
-    ? "summer"
-    : "regular";
+  return campaignAt(now)?.campaign ?? "regular";
 }

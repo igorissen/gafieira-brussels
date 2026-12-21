@@ -2,8 +2,16 @@ import { describe, expect, it } from "vitest";
 import { CHANNELS } from "./channels";
 import { DICTIONARIES } from "./dictionary";
 import { CALENDAR_URL } from "./links";
-import { PROGRAMME, SCHEDULE } from "./schedule";
-import { COURSE_INSTANCES, ORGANIZATION, PLACES, placeIdOf } from "./seo";
+import { PROGRAMME, SCHEDULE, discoveryDates } from "./schedule";
+import {
+  COURSE_INSTANCES,
+  DISCOVERY_EVENTS,
+  ORGANIZATION,
+  brusselsOffset,
+  PLACES,
+  SITE_URL,
+  placeIdOf,
+} from "./seo";
 import { VENUES } from "./venues";
 import type { IsoDate, Locale, VenueId } from "./types";
 
@@ -15,6 +23,7 @@ const ALL_SESSIONS = [...SCHEDULE.maalbeek, ...SCHEDULE.sister];
 const ALL_SLOTS = Object.values(PROGRAMME).flatMap((venue) => [
   ...venue.classDay,
   ...(venue.practiceDay ?? []),
+  ...(venue.discoveryDay ?? []),
 ]);
 
 const ALLOWED_HOSTS = new Set([
@@ -108,6 +117,11 @@ describe("schedule", () => {
     }
   });
 
+  it("marks only 4 and 7 January 2027 as discovery days", () => {
+    expect(discoveryDates("maalbeek")).toEqual(["2027-01-04", "2027-01-07"]);
+    expect(discoveryDates("sister")).toEqual([]);
+  });
+
   it("uses only known session kinds at The Sister", () => {
     for (const session of SCHEDULE.sister) {
       expect(["class", "practice"], session.date).toContain(session.kind);
@@ -144,6 +158,20 @@ describe("programme", () => {
         ).toBeTruthy();
       }
     }
+  });
+
+  it("gives a discovery-day slot to every venue with discovery days", () => {
+    for (const venue of VENUE_IDS) {
+      if (discoveryDates(venue).length > 0) {
+        expect(PROGRAMME[venue].discoveryDay?.length, venue).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("runs Maalbeek's discovery evening from 19:30 to 21:30", () => {
+    expect(PROGRAMME.maalbeek.discoveryDay).toEqual([
+      { label: "decouverte", start: "19:30", end: "21:30" },
+    ]);
   });
 
   it("supports every session kind the schedule uses", () => {
@@ -246,6 +274,36 @@ describe("seo", () => {
       expect(meta.courseName.trim(), locale).not.toBe("");
       expect(meta.courseDescription.trim(), locale).not.toBe("");
       expect(meta.areaServedName.trim(), locale).not.toBe("");
+    }
+  });
+
+  it("publishes one free event per discovery day, in Brussels winter time", () => {
+    expect(DISCOVERY_EVENTS).toEqual([
+      {
+        venue: "maalbeek",
+        "@id": `${SITE_URL}#discovery-maalbeek-2027-01-04`,
+        startDate: "2027-01-04T19:30:00+01:00",
+        endDate: "2027-01-04T21:30:00+01:00",
+      },
+      {
+        venue: "maalbeek",
+        "@id": `${SITE_URL}#discovery-maalbeek-2027-01-07`,
+        startDate: "2027-01-07T19:30:00+01:00",
+        endDate: "2027-01-07T21:30:00+01:00",
+      },
+    ]);
+  });
+
+  it("reads the Brussels offset per day, across daylight saving", () => {
+    expect(brusselsOffset("2027-01-04")).toBe("+01:00");
+    expect(brusselsOffset("2027-07-15")).toBe("+02:00");
+  });
+
+  it("names the discovery event in both dictionaries", () => {
+    for (const locale of LOCALES) {
+      const { meta } = DICTIONARIES[locale];
+      expect(meta.discoveryEventName, locale).toBeTruthy();
+      expect(meta.discoveryEventDescription, locale).toBeTruthy();
     }
   });
 });

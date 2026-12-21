@@ -16,7 +16,7 @@ import { ResponsiveImage } from "./ResponsiveImage";
  * globals.css driven off `html[data-season]`, never a `hidden` attribute.
  * The `<p>` deliberately carries no display utility: utilities outrank the
  * base-layer hiding rule, and the seasonal slice's
- * `html[data-season="summer"] [data-optout] { display: flex; }` rule
+ * `html[data-season]:not([data-season="regular"]) [data-optout]` rule
  * supplies the display when the time comes. The h1 carries `tabIndex={-1}`
  * as the opt-out's focus target (#6).
  *

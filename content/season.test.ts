@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   brusselsMMDD,
   brusselsToday,
+  brusselsYMD,
+  campaignAt,
+  CAMPAIGNS,
   seasonFor,
   SUMMER_WINDOW,
 } from "./season";
@@ -112,5 +115,74 @@ describe("SUMMER_WINDOW", () => {
     expect(SUMMER_WINDOW.start).toBe(701);
     expect(SUMMER_WINDOW.end).toBe(831);
     expect(SUMMER_WINDOW.timeZone).toBe("Europe/Brussels");
+  });
+});
+
+describe("seasonFor — the January 2027 discovery campaign (Brussels time)", () => {
+  // Brussels is UTC+1 in winter.
+  it("Dec 20 23:59 Brussels → regular", () => {
+    expect(seasonFor(new Date("2026-12-20T22:59:00Z"), false)).toBe("regular");
+  });
+
+  it("Dec 21 00:00 Brussels → january2027", () => {
+    expect(seasonFor(new Date("2026-12-20T23:00:00Z"), false)).toBe(
+      "january2027",
+    );
+  });
+
+  it("across the year boundary → january2027", () => {
+    expect(seasonFor(new Date("2027-01-01T12:00:00Z"), false)).toBe(
+      "january2027",
+    );
+  });
+
+  it("Jan 7 23:59 Brussels → january2027", () => {
+    expect(seasonFor(new Date("2027-01-07T22:59:00Z"), false)).toBe(
+      "january2027",
+    );
+  });
+
+  it("Jan 8 00:00 Brussels → regular", () => {
+    expect(seasonFor(new Date("2027-01-07T23:00:00Z"), false)).toBe("regular");
+  });
+
+  it("Jan 7 00:30 Brussels (Jan 6 18:30 New York) → january2027", () => {
+    expect(seasonFor(new Date("2027-01-06T23:30:00Z"), false)).toBe(
+      "january2027",
+    );
+  });
+
+  it("a one-off window does not recur the next year", () => {
+    expect(seasonFor(new Date("2027-12-25T12:00:00Z"), false)).toBe("regular");
+  });
+
+  it("optedOut=true inside the window → regular", () => {
+    expect(seasonFor(new Date("2027-01-04T12:00:00Z"), true)).toBe("regular");
+  });
+});
+
+describe("CAMPAIGNS", () => {
+  it("points January's buttons at the dates calendar, summer's at contact", () => {
+    expect(campaignAt(new Date("2027-01-04T12:00:00Z"))?.ctaHref).toBe(
+      "#dates",
+    );
+    expect(campaignAt(new Date("2027-07-15T12:00:00Z"))?.ctaHref).toBe(
+      "#contact",
+    );
+  });
+
+  it("never overlaps two windows", () => {
+    for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2029, 0, 1); t += 864e5) {
+      const ymd = brusselsYMD(new Date(t));
+      const matches = CAMPAIGNS.filter((w) => {
+        const day = w.start < 10000 ? (ymd ?? 0) % 10000 : ymd;
+        return day !== null && day >= w.start && day <= w.end;
+      });
+      expect(matches.length, String(ymd)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("returns null for an invalid date", () => {
+    expect(campaignAt(new Date(NaN))).toBeNull();
   });
 });

@@ -77,12 +77,18 @@ export const en = {
       maalbeek: null,
       sister: "January to June dates will be announced soon.",
     },
+    discoveryNote: {
+      maalbeek:
+        "4 and 7 January: free discovery initiation, open to everyone, no registration needed.",
+      sister: null,
+    },
     legend: {
       cours: "Class",
       coursavance: "Advanced class + practice",
       pratique: "Practice",
       debutant: "Beginner class",
       intermediaire: "Intermediate class",
+      decouverte: "Discovery initiation + practice",
     },
     months: [
       "January",
@@ -109,25 +115,33 @@ export const en = {
   seasonal: {
     "cta.header": {
       summer: "Free discovery initiation",
+      january2027: "Free discovery initiation",
       regular: "Contact us",
     },
     "hero.subhead": {
       summer:
         "This summer, discover Samba de Gafieira with a free discovery initiation. No experience needed — come alone or with a partner.",
+      january2027:
+        "On 4 and 7 January, discover Samba de Gafieira with a free discovery initiation at GC de Maalbeek. No experience or registration needed — come alone or with a partner.",
       regular:
         "Want to discover Samba de Gafieira? Contact us for more information about the classes.",
     },
     "cta.hero": {
       summer: "Come try it for free",
+      january2027: "Come try it for free",
       regular: "Contact us",
     },
     "lieux.note": {
       summer:
         "The free discovery initiation takes place this summer. Write to us for the next dates.",
+      january2027:
+        "Free discovery initiation on 4 and 7 January, 19:30–21:30 at GC de Maalbeek.",
       regular: "Classes run all year round. Write to us for the next dates.",
     },
     "contact.intro": {
       summer:
+        "Questions about the discovery initiation? Reach us on WhatsApp or by email.",
+      january2027:
         "Questions about the discovery initiation? Reach us on WhatsApp or by email.",
       regular: "Questions about the classes? Reach us on WhatsApp or by email.",
     },
@@ -140,5 +154,8 @@ export const en = {
     courseDescription:
       "Samba de Gafieira classes in Brussels — beginner, intermediate and advanced levels, with practice.",
     areaServedName: "Brussels",
+    discoveryEventName: "Free discovery initiation — Samba de Gafieira",
+    discoveryEventDescription:
+      "Discover Samba de Gafieira with a free discovery initiation at GC de Maalbeek. No experience or registration needed — come alone or with a partner.",
   },
 } satisfies Dictionary;

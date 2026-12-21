@@ -1,6 +1,7 @@
 import { getDictionary } from "../content/dictionary";
 import {
   COURSE_INSTANCES,
+  DISCOVERY_EVENTS,
   ORGANIZATION,
   PLACES,
   SITE_URL,
@@ -10,12 +11,14 @@ import type { Locale } from "../content/types";
 
 /**
  * One JSON-LD @graph per locale (#10 §5): EducationalOrganization + two
- * Places + one Course with two CourseInstances. The @ids are stable and
+ * Places + one Course with two CourseInstances, plus one free Event per
+ * discovery day. The @ids are stable and
  * shared across locales; locale-varying strings come from the dictionary,
  * never from this component.
  */
 export function JsonLd({ locale }: { readonly locale: Locale }) {
-  const { meta } = getDictionary(locale);
+  const { meta, prof } = getDictionary(locale);
+  const pageUrl = locale === "fr" ? SITE_URL : `${SITE_URL}en/`;
   const inLanguage = locale === "fr" ? "fr-BE" : "en";
 
   const graph = [
@@ -53,6 +56,29 @@ export function JsonLd({ locale }: { readonly locale: Locale }) {
         ...(instance.endDate ? { endDate: instance.endDate } : {}),
       })),
     },
+    ...DISCOVERY_EVENTS.map((event) => ({
+      "@type": "Event",
+      "@id": event["@id"],
+      name: meta.discoveryEventName,
+      description: meta.discoveryEventDescription,
+      image: ORGANIZATION.image,
+      inLanguage,
+      startDate: event.startDate,
+      endDate: event.endDate,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      isAccessibleForFree: true,
+      location: { "@id": placeIdOf(event.venue) },
+      organizer: { "@id": ORGANIZATION["@id"] },
+      performer: { "@type": "Person", name: prof.name },
+      offers: {
+        "@type": "Offer",
+        price: 0,
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+        url: pageUrl,
+      },
+    })),
   ];
 
   // Escape "<" so no string can break out of the script element.

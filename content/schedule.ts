@@ -16,6 +16,11 @@ export interface Slot {
 export interface Programme {
   classDay: readonly Slot[];
   practiceDay?: readonly Slot[];
+  /**
+   * The evening of a discovery day: one slot covering the 1h30 initiation
+   * and the 30 minutes of practice that follows it.
+   */
+  discoveryDay?: readonly Slot[];
 }
 
 /** One source for the calendar legend, the day tooltip and the cell styling. */
@@ -25,6 +30,7 @@ export const PROGRAMME: Record<VenueId, Programme> = {
       { label: "debutant", start: "19:30", end: "20:30" },
       { label: "intermediaire", start: "20:30", end: "21:30" },
     ],
+    discoveryDay: [{ label: "decouverte", start: "19:30", end: "21:30" }],
   },
   sister: {
     classDay: [
@@ -35,8 +41,10 @@ export const PROGRAMME: Record<VenueId, Programme> = {
   },
 };
 
+/** A Maalbeek date is a class day unless marked as a discovery day. */
 export interface MaalbeekSession {
   date: IsoDate;
+  kind?: "discovery";
 }
 
 export interface SisterSession {
@@ -44,7 +52,10 @@ export interface SisterSession {
   kind: SessionKind;
 }
 
-/** The prototype's rows, verbatim. `YYYY-MM-DD` sorts and never shifts by timezone. */
+/**
+ * The prototype's rows, plus the January 2027 discovery days. `YYYY-MM-DD`
+ * sorts and never shifts by timezone.
+ */
 export const SCHEDULE: {
   maalbeek: readonly MaalbeekSession[];
   sister: readonly SisterSession[];
@@ -62,8 +73,8 @@ export const SCHEDULE: {
     { date: "2026-11-26" },
     { date: "2026-12-07" },
     { date: "2026-12-10" },
-    { date: "2027-01-04" },
-    { date: "2027-01-07" },
+    { date: "2027-01-04", kind: "discovery" },
+    { date: "2027-01-07", kind: "discovery" },
     { date: "2027-01-18" },
     { date: "2027-01-21" },
     { date: "2027-02-01" },
@@ -103,3 +114,15 @@ export const SCHEDULE: {
     { date: "2026-12-18", kind: "practice" },
   ],
 };
+
+/** A session's kind: Maalbeek dates default to a class day. */
+export function kindOf(session: MaalbeekSession | SisterSession): SessionKind {
+  return session.kind ?? "class";
+}
+
+/** A venue's discovery days, in date order. */
+export function discoveryDates(venue: VenueId): readonly IsoDate[] {
+  return SCHEDULE[venue]
+    .filter((session) => kindOf(session) === "discovery")
+    .map((session) => session.date);
+}

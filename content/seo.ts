@@ -1,5 +1,6 @@
-import { SCHEDULE } from "./schedule";
-import type { IsoDate, VenueId } from "./types";
+import { PROGRAMME, SCHEDULE, discoveryDates } from "./schedule";
+import { SUMMER_WINDOW } from "./season";
+import type { IsoDate, TimeOfDay, VenueId } from "./types";
 
 /**
  * The locale-independent facts of the JSON-LD graph (#10 §5). Locale-varying
@@ -100,6 +101,58 @@ export const COURSE_INSTANCES: readonly CourseInstance[] = [
     startDate: firstDate("sister"),
   },
 ];
+
+export interface DiscoveryEvent {
+  readonly venue: VenueId;
+  readonly "@id": string;
+  /** ISO 8601 with the Brussels UTC offset of that day. */
+  readonly startDate: string;
+  readonly endDate: string;
+}
+
+/**
+ * The Brussels UTC offset ("+01:00" / "+02:00") on a day. Read at noon UTC:
+ * the daylight-saving switch happens at night, so an evening session shares
+ * noon's offset.
+ */
+export function brusselsOffset(date: IsoDate): string {
+  const name = new Intl.DateTimeFormat("en-US", {
+    timeZone: SUMMER_WINDOW.timeZone,
+    timeZoneName: "longOffset",
+  })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find((part) => part.type === "timeZoneName")?.value;
+  const offset = name?.replace("GMT", "");
+  if (!offset || !/^[+-]\d{2}:\d{2}$/.test(offset)) {
+    throw new Error(`No Brussels offset for ${date}`);
+  }
+  return offset;
+}
+
+function brusselsDateTime(date: IsoDate, time: TimeOfDay): string {
+  return `${date}T${time}:00${brusselsOffset(date)}`;
+}
+
+/**
+ * One free `Event` per discovery day, derived from SCHEDULE and the venue's
+ * discovery-day slots — the calendar's own source, so the two cannot
+ * disagree. The free `Offer` states a price of 0, not a rate (ADR 0001
+ * covers rates).
+ */
+export const DISCOVERY_EVENTS: readonly DiscoveryEvent[] = (
+  Object.keys(SCHEDULE) as VenueId[]
+).flatMap((venue) => {
+  const slots = PROGRAMME[venue].discoveryDay;
+  if (slots === undefined || slots.length === 0) return [];
+  const start = slots[0].start;
+  const end = slots[slots.length - 1].end;
+  return discoveryDates(venue).map((date) => ({
+    venue,
+    "@id": `${SITE_URL}#discovery-${venue}-${date}`,
+    startDate: brusselsDateTime(date, start),
+    endDate: brusselsDateTime(date, end),
+  }));
+});
 
 /** The `#venue-*` @id of a venue's Place, for CourseInstance.location. */
 export function placeIdOf(venue: VenueId): string {

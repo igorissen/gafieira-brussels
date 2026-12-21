@@ -26,6 +26,8 @@ const LOCALES = [
     legendIntermediaire: "Cours intermédiaire",
     legendCoursAvance: "Cours avancé + pratique",
     legendPratique: "Pratique",
+    legendDecouverte: "Initiation découverte + pratique",
+    discoveryNote: "4 et 7 janvier : initiation découverte gratuite",
     sisterNote: "Les dates de janvier à juin seront annoncées prochainement.",
     september: "septembre",
     december: "décembre",
@@ -43,6 +45,8 @@ const LOCALES = [
     legendIntermediaire: "Intermediate class",
     legendCoursAvance: "Advanced class + practice",
     legendPratique: "Practice",
+    legendDecouverte: "Discovery initiation + practice",
+    discoveryNote: "4 and 7 January: free discovery initiation",
     sisterNote: "January to June dates will be announced soon.",
     september: "September",
     december: "December",
@@ -265,6 +269,57 @@ for (const locale of LOCALES) {
       await expect(dates.locator("article")).toHaveCount(4);
       await expect(dates.locator("article[aria-current]")).toHaveCount(0);
       await expect(dates.locator('[aria-current="date"]')).toHaveCount(0);
+    });
+
+    test("shows 4 and 7 January as discovery days, with the note until the 7th", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      // 2027-01-07 12:00 Brussels: the last discovery day.
+      await page.clock.setFixedTime(new Date("2027-01-07T11:00:00Z"));
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      await expect(dates.locator("[data-discovery-note]")).toContainText(
+        locale.discoveryNote,
+      );
+      await expect(
+        dates.locator("li", { hasText: locale.legendDecouverte }),
+      ).toContainText("19:30–21:30");
+
+      const discoveryDays = dates.locator(
+        `[title="${locale.legendDecouverte} 19:30–21:30"]`,
+      );
+      await expect(discoveryDays).toHaveCount(2);
+      await expect(discoveryDays.nth(0)).toHaveText("4");
+      await expect(discoveryDays.nth(1)).toHaveText("7");
+
+      // 18 January stays a beginner + intermediate evening.
+      const january = dates.locator("article", { hasText: "2027" }).first();
+      await expect(
+        january.locator("span", { hasText: /^18$/ }),
+      ).toHaveAttribute("title", new RegExp(locale.legendDebutant));
+
+      // The Sister has no discovery days: no note there.
+      await dates
+        .locator("[role=group] button", { hasText: locale.sisterLabel })
+        .click();
+      await expect(dates.locator("[data-discovery-note]")).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test("hides the discovery note once 7 January has passed", async ({
+      page,
+    }) => {
+      // 2027-01-08 00:00 Brussels.
+      await page.clock.setFixedTime(new Date("2027-01-07T23:00:00Z"));
+      await page.goto(locale.path);
+      const dates = page.locator("#dates");
+      await dates.scrollIntoViewIfNeeded();
+
+      await expect(dates.locator("article").first()).toBeVisible();
+      await expect(dates.locator("[data-discovery-note]")).toHaveCount(0);
     });
 
     test("reveals on scroll and honours reduced motion", async ({ page }) => {
