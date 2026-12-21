@@ -8,6 +8,8 @@ Issues live in this repo's GitHub Issues (igorissen/gafieira-brussels), driven v
 
 Every modification for a feature ticket lands as a pull request: work on a branch off `main`, open the PR with `gh pr create`, and merge through the PR. Never commit feature-ticket work directly to `main`.
 
+Before pushing a branch, run `npm run format:check` locally — CI runs it on every PR and fails on any formatting drift (a hand-edited markdown table has broken the build before).
+
 Every PR body opens with a Preview line, at the top ahead of the `## Summary` heading:
 
 ```
