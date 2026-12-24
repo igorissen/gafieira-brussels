@@ -76,6 +76,7 @@ export function JsonLd({ locale }: { readonly locale: Locale }) {
         price: 0,
         priceCurrency: "EUR",
         availability: "https://schema.org/InStock",
+        validFrom: event.validFrom,
         url: pageUrl,
       },
     })),
