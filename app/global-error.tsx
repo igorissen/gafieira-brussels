@@ -1,8 +1,8 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import NextError from "next/error";
 import { useEffect } from "react";
+import { captureException } from "../sentry-client";
 
 export default function GlobalError({
   error,
@@ -10,7 +10,9 @@ export default function GlobalError({
   error: Error & { digest?: string };
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    // Loads and initializes the SDK on demand — see sentry-client.ts for why
+    // the import is dynamic (performance budget #11).
+    captureException(error);
   }, [error]);
 
   return (

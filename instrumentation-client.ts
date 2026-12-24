@@ -1,39 +1,25 @@
 // This file configures the initialization of Sentry on the client.
-// The added config here will be used whenever a users loads a page in their browser.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
+//
+// The SDK itself is loaded lazily via sentry-client.ts (after the page `load`
+// event) so it stays out of the initial JS bundle — see that file for why.
+// Tradeoff: router-transition spans only start once the SDK has loaded.
 
-import * as Sentry from "@sentry/nextjs";
+import { getSentry, loadSentry } from "./sentry-client";
 
-Sentry.init({
-  dsn: "https://d63e843242c42704dd314c4db81bc770@o4512657200513024.ingest.de.sentry.io/4512657254514768",
+if (typeof window !== "undefined") {
+  const start = () => void loadSentry();
+  if (document.readyState === "complete") {
+    start();
+  } else {
+    window.addEventListener("load", start, { once: true });
+  }
+}
 
-  // Add optional integrations for additional features
-  integrations: [Sentry.replayIntegration()],
-
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
-
-  // Define how likely Replay events are sampled.
-  // This sets the sample rate to be 10%. You may want this to be 100% while
-  // in development and sample at a lower rate in production
-  replaysSessionSampleRate: 0.1,
-
-  // Define how likely Replay events are sampled when an error occurs.
-  replaysOnErrorSampleRate: 1.0,
-
-  // Turns off collection of data that could identify users. Adjust per category:
-  // https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection
-  dataCollection: {
-    userInfo: false,
-    graphQL: { document: false, variables: false },
-    genAI: { inputs: false, outputs: false },
-    databaseQueryData: false,
-    queues: false,
-    httpBodies: [],
-    httpHeaders: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-    cookies: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-    urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-  },
-});
-
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export function onRouterTransitionStart(
+  href: string,
+  navigationType: string,
+): void {
+  // No-op until the SDK has loaded; transition spans begin after page load.
+  getSentry()?.captureRouterTransitionStart(href, navigationType);
+}
