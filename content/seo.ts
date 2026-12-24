@@ -108,6 +108,8 @@ export interface DiscoveryEvent {
   /** ISO 8601 with the Brussels UTC offset of that day. */
   readonly startDate: string;
   readonly endDate: string;
+  /** The Offer's `validFrom`: the event's own start date, date-only. */
+  readonly validFrom: IsoDate;
 }
 
 /**
@@ -137,7 +139,8 @@ function brusselsDateTime(date: IsoDate, time: TimeOfDay): string {
  * One free `Event` per discovery day, derived from SCHEDULE and the venue's
  * discovery-day slots — the calendar's own source, so the two cannot
  * disagree. The free `Offer` states a price of 0, not a rate (ADR 0001
- * covers rates).
+ * covers rates), and a `validFrom` of the event's own date — Google Search
+ * Console warns when an Event's `Offer` lacks `validFrom`.
  */
 export const DISCOVERY_EVENTS: readonly DiscoveryEvent[] = (
   Object.keys(SCHEDULE) as VenueId[]
@@ -151,6 +154,7 @@ export const DISCOVERY_EVENTS: readonly DiscoveryEvent[] = (
     "@id": `${SITE_URL}#discovery-${venue}-${date}`,
     startDate: brusselsDateTime(date, start),
     endDate: brusselsDateTime(date, end),
+    validFrom: date,
   }));
 });
 

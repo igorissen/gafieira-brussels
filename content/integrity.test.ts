@@ -284,12 +284,14 @@ describe("seo", () => {
         "@id": `${SITE_URL}#discovery-maalbeek-2027-01-04`,
         startDate: "2027-01-04T19:30:00+01:00",
         endDate: "2027-01-04T21:30:00+01:00",
+        validFrom: "2027-01-04",
       },
       {
         venue: "maalbeek",
         "@id": `${SITE_URL}#discovery-maalbeek-2027-01-07`,
         startDate: "2027-01-07T19:30:00+01:00",
         endDate: "2027-01-07T21:30:00+01:00",
+        validFrom: "2027-01-07",
       },
     ]);
   });

@@ -31,6 +31,10 @@ describe("JsonLd discovery events", () => {
       expect(event.offers).toMatchObject({ price: 0, priceCurrency: "EUR" });
       expect(event.performer).toEqual({ "@type": "Person", name: "Ismaël" });
     }
+    // Each event's Offer is valid from its own start date.
+    expect(
+      events.map((event) => (event.offers as { validFrom: string }).validFrom),
+    ).toEqual(["2027-01-04", "2027-01-07"]);
   });
 
   it("names and describes the events in the page's language", () => {
