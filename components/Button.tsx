@@ -28,7 +28,7 @@ export function Button({
           : "px-[1.5rem] py-[0.85rem]",
         variant === "primary"
           ? "border-transparent bg-accent text-navy hover:bg-accent-strong active:bg-accent-deep"
-          : "border-[oklch(0.2822_0.1124_-83.57_/_0.35)] bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-canvas",
+          : "border-ink/35 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-canvas",
         (className ?? "").trim(),
       ]
         .filter(Boolean)

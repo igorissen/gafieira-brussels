@@ -599,17 +599,22 @@ for (const locale of LOCALES) {
       ).toBeNull();
     });
 
-    test("the header and hero scrims follow the theme colours, and the theme opt-out restores navy", async ({
+    test("the header and hero scrims and the outlined button border follow the theme colours, and the theme opt-out restores navy", async ({
       page,
     }) => {
       const scrims = () =>
         page.evaluate(() => {
           const header = document.querySelector("header");
           const hero = document.querySelector("#accueil > div[aria-hidden]");
-          if (!header || !hero) throw new Error("header or hero scrim missing");
+          // The calendar's download link: an outlined (secondary) button.
+          const outlined = document.querySelector('#dates a[target="_blank"]');
+          if (!header || !hero || !outlined) {
+            throw new Error("header, hero scrim or outlined button missing");
+          }
           return [
             getComputedStyle(header).backgroundImage,
             getComputedStyle(hero).backgroundImage,
+            getComputedStyle(outlined).borderTopColor,
           ];
         });
 
@@ -625,6 +630,8 @@ for (const locale of LOCALES) {
 
       for (let i = 0; i < 2; i++) {
         expect(themed[i]).toContain("gradient");
+      }
+      for (let i = 0; i < themed.length; i++) {
         expect(themed[i]).not.toBe(regular[i]);
       }
     });

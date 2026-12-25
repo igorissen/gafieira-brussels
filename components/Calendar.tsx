@@ -169,7 +169,7 @@ export function Calendar({
           href={downloadUrl}
           target="_blank"
           rel="noopener"
-          className="inline-flex flex-none items-center justify-center gap-[0.55rem] rounded-full border border-[oklch(0.2822_0.1124_-83.57_/_0.35)] bg-transparent px-[1.5rem] py-[0.85rem] text-center text-base leading-[1.2] font-semibold tracking-[0.01em] text-ink no-underline transition-[background-color,color,border-color,transform] duration-150 hover:-translate-y-px hover:border-ink hover:bg-ink hover:text-canvas active:translate-y-px motion-reduce:transform-none"
+          className="inline-flex flex-none items-center justify-center gap-[0.55rem] rounded-full border border-ink/35 bg-transparent px-[1.5rem] py-[0.85rem] text-center text-base leading-[1.2] font-semibold tracking-[0.01em] text-ink no-underline transition-[background-color,color,border-color,transform] duration-150 hover:-translate-y-px hover:border-ink hover:bg-ink hover:text-canvas active:translate-y-px motion-reduce:transform-none"
         >
           <svg
             viewBox="0 0 24 24"
