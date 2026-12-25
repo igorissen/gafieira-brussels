@@ -24,6 +24,9 @@ export const en = {
     text: "Just want info about the classes?",
     link: "Class information",
   },
+  themeOptout: {
+    button: "Hide decorations",
+  },
   hero: {
     title: "Samba de Gafieira in Brussels",
     sub: "the elegant, joyful Brazilian partner dance.",

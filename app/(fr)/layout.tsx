@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Footer } from "../../components/Footer";
 import { JsonLd } from "../../components/JsonLd";
 import { RevealProvider } from "../../components/RevealProvider";
+import { SeasonalEffects } from "../../components/SeasonalEffects";
 import { SeasonScript } from "../../components/SeasonScript";
 import { SiteHeader } from "../../components/SiteHeader";
 import { getDictionary } from "../../content/dictionary";
@@ -113,6 +114,7 @@ export default function FrenchRootLayout({
         {children}
         <Footer locale={locale} />
         <RevealProvider />
+        <SeasonalEffects />
         <JsonLd locale={locale} />
         {/*
          * The seasonal pre-paint script (#6, #25): last in <body>, after

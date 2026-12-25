@@ -20,13 +20,16 @@
   --hdr-border: var(--color-cream-line);
 }
 
-/* Over the hero: a navy scrim fading out downwards. */
+/*
+ * Over the hero: a navy scrim fading out downwards. The stops mix
+ * --color-navy with transparent so a seasonal theme (#30) tints it.
+ */
 .header[data-scrolled="false"] {
   background-image: linear-gradient(
     to bottom,
-    oklch(0.2822 0.1124 -83.57 / 0.88) 0%,
-    oklch(0.2822 0.1124 -83.57 / 0.48) 55%,
-    oklch(0.2822 0.1124 -83.57 / 0) 100%
+    color-mix(in oklch, var(--color-navy) 88%, transparent) 0%,
+    color-mix(in oklch, var(--color-navy) 48%, transparent) 55%,
+    color-mix(in oklch, var(--color-navy) 0%, transparent) 100%
   );
 }
 
@@ -110,7 +113,8 @@
     top: 100%;
     left: 0;
     right: 0;
-    box-shadow: 0 18px 30px -22px oklch(0.2822 0.1124 -83.57 / 0.5);
+    box-shadow: 0 18px 30px -22px
+      color-mix(in oklch, var(--color-navy) 50%, transparent);
   }
 }
 

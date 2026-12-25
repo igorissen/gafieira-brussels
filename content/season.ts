@@ -1,11 +1,11 @@
-import type { Campaign, IsoDate, Season } from "./types";
+import type { Campaign, IsoDate, Season, Theme, ThemeName } from "./types";
 
 /*
  * The seasonal switch (#6, #25) and the Brussels wall clock. One module owns
- * the discovery-campaign windows, the storage key and the Brussels date readings
- * (brusselsMMDD, brusselsToday); the inline pre-paint script (SeasonScript)
- * and every test import from here, so the window and the timezone are never
- * duplicated.
+ * the discovery-campaign windows, the seasonal-theme windows, the storage key
+ * and the Brussels date readings (brusselsMMDD, brusselsToday); the inline
+ * pre-paint script (SeasonScript) and every test import from here, so the
+ * windows and the timezone are never duplicated.
  *
  * The window is month/day only (MMDD as an integer, 701 = Jul 1), recurring
  * annually, computed in Europe/Brussels via Intl — never the visitor's local
@@ -14,7 +14,9 @@ import type { Campaign, IsoDate, Season } from "./types";
  * to "regular": the free offer is never shown outside the window.
  *
  * Summer is one discovery campaign (see GLOSSARY.md); CAMPAIGNS lists every
- * campaign, including one-off windows tied to a calendar year.
+ * campaign, including one-off windows tied to a calendar year. THEME_WINDOWS
+ * lists the seasonal themes (see GLOSSARY.md) — an axis independent of the
+ * campaigns: both can be active on the same day.
  */
 
 export const SUMMER_WINDOW = {
@@ -62,8 +64,38 @@ export const CAMPAIGNS: readonly CampaignWindow[] = [
   },
 ];
 
-/** sessionStorage key for the per-tab, one-way opt-out (#6). */
+/**
+ * One seasonal theme's window (see GLOSSARY.md). Yearly bounds as MMDD
+ * (1201 = Dec 1), both inclusive, in Europe/Brussels days. A window whose
+ * start exceeds its end wraps the year boundary: New Year runs from
+ * Dec 31 (1231) to Jan 2 (102).
+ */
+export interface ThemeWindow {
+  readonly theme: ThemeName;
+  readonly start: number;
+  readonly end: number;
+}
+
+/**
+ * Every seasonal theme, checked in order: the first window containing
+ * today wins. Christmas wears pine green and red with snowfall; New Year
+ * wears navy and gold with fireworks. The days between the two windows
+ * (Dec 26–30) and after (Jan 3 on) wear no theme, deliberately.
+ */
+export const THEME_WINDOWS: readonly ThemeWindow[] = [
+  { theme: "christmas", start: 1201, end: 1225 },
+  { theme: "newyear", start: 1231, end: 102 },
+];
+
+/** sessionStorage key for the per-tab, one-way campaign opt-out (#6). */
 export const SEASON_STORAGE_KEY = "gb.season";
+
+/**
+ * sessionStorage key for the per-tab, one-way theme opt-out (#30). Each axis
+ * keeps its own key: hiding the decorations leaves the campaign copy, and
+ * leaving the campaign keeps the decorations.
+ */
+export const THEME_STORAGE_KEY = "gb.theme";
 
 /** The custom event the opt-out control dispatches to leave summer (#6). */
 export const SEASON_OPTOUT_EVENT = "gb:season";
@@ -145,6 +177,15 @@ export function brusselsYMD(now: Date): number | null {
     : parts.year * 10000 + parts.month * 100 + parts.day;
 }
 
+/**
+ * Whether a day falls inside a window, both bounds inclusive. A window
+ * whose start exceeds its end wraps the year boundary (New Year:
+ * 1231–102), so the day may match either end.
+ */
+export function dayInWindow(start: number, end: number, day: number): boolean {
+  return start <= end ? day >= start && day <= end : day >= start || day <= end;
+}
+
 /** The campaign window containing an instant, or null outside every one. */
 export function campaignAt(now: Date): CampaignWindow | null {
   const ymd = brusselsYMD(now);
@@ -153,7 +194,7 @@ export function campaignAt(now: Date): CampaignWindow | null {
     CAMPAIGNS.find((window) => {
       const day =
         window.start < YEARLY_BOUND_LIMIT ? ymd % YEARLY_BOUND_LIMIT : ymd;
-      return day >= window.start && day <= window.end;
+      return dayInWindow(window.start, window.end, day);
     }) ?? null
   );
 }
@@ -166,4 +207,25 @@ export function campaignAt(now: Date): CampaignWindow | null {
 export function seasonFor(now: Date, optedOut: boolean): Season {
   if (optedOut) return "regular";
   return campaignAt(now)?.campaign ?? "regular";
+}
+
+/** The theme window containing an instant, or null outside every one. */
+export function themeAt(now: Date): ThemeWindow | null {
+  const mmdd = brusselsMMDD(now);
+  if (mmdd === null) return null;
+  return (
+    THEME_WINDOWS.find((window) =>
+      dayInWindow(window.start, window.end, mmdd),
+    ) ?? null
+  );
+}
+
+/**
+ * The theme for an instant, given whether the visitor has opted out in
+ * this tab. Opt-out wins inside a window; outside every window it is
+ * always "regular". Fail-closed: an Intl error means "regular".
+ */
+export function themeFor(now: Date, optedOut: boolean): Theme {
+  if (optedOut) return "regular";
+  return themeAt(now)?.theme ?? "regular";
 }

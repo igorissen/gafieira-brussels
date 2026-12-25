@@ -20,8 +20,13 @@ import { ResponsiveImage } from "./ResponsiveImage";
  * supplies the display when the time comes. The h1 carries `tabIndex={-1}`
  * as the opt-out's focus target (#6).
  *
+ * Under it sits the theme opt-out (#30): one "hide decorations" button,
+ * shown by the `[data-theme-optout]` rule only while a seasonal theme is
+ * active, under the same no-display-utility rule. Its click handler lives
+ * in the SeasonScript; it moves focus to the same h1.
+ *
  * The reveal stagger is the prototype's `--d` custom property on each
- * child (#9): 0 / 80 / 160 / 240 / 320 ms down the content column.
+ * child (#9): 0 / 80 / 160 / 240 / 320 / 400 ms down the content column.
  */
 export function Hero({ locale }: { readonly locale: Locale }) {
   const dict = getDictionary(locale);
@@ -89,6 +94,18 @@ export function Hero({ locale }: { readonly locale: Locale }) {
             className="m-0 cursor-pointer border-0 bg-transparent p-0 text-cream underline underline-offset-[3px] hover:decoration-accent [font-family:inherit] [font-size:inherit] [line-height:inherit] font-semibold"
           >
             {dict.optout.link}
+          </button>
+        </p>
+        <p
+          data-reveal
+          data-theme-optout
+          className="mt-[1rem] text-[0.92rem] [--d:400ms]"
+        >
+          <button
+            type="button"
+            className="m-0 cursor-pointer border-0 bg-transparent p-0 text-cream underline underline-offset-[3px] hover:decoration-accent [font-family:inherit] [font-size:inherit] [line-height:inherit] font-semibold"
+          >
+            {dict.themeOptout.button}
           </button>
         </p>
       </div>
