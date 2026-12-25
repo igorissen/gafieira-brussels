@@ -28,8 +28,10 @@ palette plus a seasonal effect (snowfall at Christmas, fireworks at New Year) �
 instead of its regular look. Christmas runs December
 1–25 and New Year runs December 31–January 2 (Brussels days, both inclusive);
 the days in between wear no theme. A **Seasonal theme** is independent of a
-**Discovery campaign**: the two can be active on the same day, and a visitor's
-opt-out leaves both.
+**Discovery campaign**: the two can be active on the same day, and each has
+its own opt-out — hiding the decorations leaves the campaign copy, and
+leaving the campaign keeps the decorations.
+_French_: Thème saisonnier
 _Avoid_: Season (for the visual axis), holiday mode, winter theme
 
 **Current month**:

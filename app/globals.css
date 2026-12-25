@@ -14,13 +14,20 @@
   --color-muted: oklch(0.4696 0.0208 -70.9);
   --color-line: oklch(0.8863 0.0241 88.24);
   --color-accent: oklch(0.6968 0.1897 30.39);
-  --color-accent-strong: oklch(0.633 0.18 30.39);
-  --color-accent-deep: oklch(0.585 0.172 30.39);
+  /*
+   * The primary button's hover and active fills (Button.tsx, their only
+   * use). Its label is ink, so a darker fill means less contrast: these
+   * step down only as far as ink-on-fill stays above AA 4.5:1 — 4.87 hover,
+   * 4.66 active (#30; the earlier 0.633 / 0.585 gave 3.98 / 3.28).
+   * app/palette.test.ts checks every palette.
+   */
+  --color-accent-strong: oklch(0.684 0.18 30.39);
+  --color-accent-deep: oklch(0.672 0.172 30.39);
   /*
    * Small accent text on canvas/surface must clear WCAG AA 4.5:1 (the axe gate
    * wired in #26): the base accent reaches only 2.53:1 on canvas and even
-   * accent-deep 3.93:1. Same hue and chroma as accent-deep, one lightness step
-   * down — 4.56:1 on canvas, 4.89:1 on surface. Fills, borders and decorative
+   * a 0.585-lightness accent 3.93:1. Same hue and chroma as accent-deep,
+   * darker — 4.56:1 on canvas, 4.89:1 on surface. Fills, borders and decorative
    * shapes keep the brighter accents; this token is for text only.
    */
   --color-accent-text: oklch(0.55 0.172 30.39);
@@ -84,25 +91,25 @@
   /*
    * Seasonal themes (see GLOSSARY.md): token overrides keyed off
    * html[data-theme], which only the SeasonScript sets — a no-JS visitor
-   * never sees a theme, and the opt-out click (which resets data-theme)
-   * undresses the site instantly. The canvas stays cream in both themes;
-   * ink, muted, line and the accent family shift.
+   * never sees a theme, and the theme opt-out (#30, which resets
+   * data-theme) undresses the site instantly. The canvas stays cream in
+   * both themes; ink, muted, line and the accent family shift.
    *
-   * Contrast, verified by computation (WCAG relative luminance):
+   * Contrast, WCAG relative luminance, all above AA 4.5:1 and checked by
+   * app/palette.test.ts:
    * - accent-text on canvas / surface: christmas 4.56 / 4.90, newyear
-   *   4.79 / 5.15 — both clear the AA 4.5:1 axe gate (#26).
-   * - button labels are ink on accent (Button.tsx): christmas pine on
-   *   red 4.66, newyear navy on gold 7.30 in the default state; the
-   *   hover/active fills step down like the regular palette does.
+   *   4.79 / 5.15.
+   * - button labels are ink on accent (Button.tsx), default / hover /
+   *   active: christmas 5.39 / 5.05 / 4.72, newyear 7.30 / 5.89 / 4.88.
    * - body text (ink on canvas): christmas 11.51, newyear 12.65.
    */
   html[data-theme="christmas"] {
     --color-ink: oklch(0.3 0.055 152);
     --color-muted: oklch(0.47 0.025 152);
     --color-line: oklch(0.89 0.02 152);
-    --color-accent: oklch(0.7 0.16 27);
-    --color-accent-strong: oklch(0.62 0.17 27);
-    --color-accent-deep: oklch(0.54 0.18 27);
+    --color-accent: oklch(0.74 0.16 27);
+    --color-accent-strong: oklch(0.722 0.165 27);
+    --color-accent-deep: oklch(0.705 0.17 27);
     --color-accent-text: oklch(0.55 0.17 27);
     --shadow-card: 0 22px 44px -26px oklch(0.3 0.055 152 / 0.35);
   }
@@ -112,8 +119,8 @@
     --color-muted: oklch(0.47 0.025 262);
     --color-line: oklch(0.89 0.02 262);
     --color-accent: oklch(0.78 0.13 90);
-    --color-accent-strong: oklch(0.7 0.13 90);
-    --color-accent-deep: oklch(0.62 0.12 90);
+    --color-accent-strong: oklch(0.72 0.13 90);
+    --color-accent-deep: oklch(0.67 0.12 90);
     --color-accent-text: oklch(0.52 0.1 85);
     --shadow-card: 0 22px 44px -26px oklch(0.28 0.06 262 / 0.35);
   }
@@ -176,21 +183,21 @@
   }
 
   /*
-   * The seasonal opt-out (#6, #25): visibility is CSS-driven off
-   * html[data-season] and html[data-theme], which only the SeasonScript
-   * sets — so the control is hidden until then, and never toggled via a
-   * `hidden` attribute (no hydration mismatch; a no-JS visitor never sees
-   * it). It appears when a campaign is active (data-season) or a theme is
-   * (data-theme), because the one opt-out leaves both. No display utility
-   * may sit on the element itself: the utilities layer outranks this
-   * base-layer rule.
+   * The two seasonal opt-outs: the campaign's (#6, #25) and the theme's
+   * (#30). Visibility is CSS-driven off html[data-season] and
+   * html[data-theme], which only the SeasonScript sets — so each control
+   * is hidden until then, and never toggled via a `hidden` attribute (no
+   * hydration mismatch; a no-JS visitor never sees either). Each appears
+   * only while its own axis is active. No display utility may sit on
+   * either element: the utilities layer outranks these base-layer rules.
    */
-  [data-optout] {
+  [data-optout],
+  [data-theme-optout] {
     display: none;
   }
 
   html[data-season]:not([data-season="regular"]) [data-optout],
-  html[data-theme]:not([data-theme="regular"]) [data-optout] {
+  html[data-theme]:not([data-theme="regular"]) [data-theme-optout] {
     display: flex;
   }
 }

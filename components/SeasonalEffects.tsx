@@ -11,14 +11,17 @@ import type { Theme } from "../content/types";
  * snapshot is "regular", so the server HTML, the hydration render and
  * no-JS visitors all match (nothing renders, no hydration mismatch), and
  * the client re-reads the attribute right after hydration. The subscription
- * is a MutationObserver on the attribute, so the opt-out click (which
- * resets it to "regular") stops the effects instantly. Reduced motion
+ * is a MutationObserver on the attribute, so the theme opt-out click
+ * (#30, which resets it to "regular") stops the effects instantly. Reduced motion
  * renders nothing at all.
  *
  * The animations run through `useAnimate` from motion's mini entry —
  * Motion's own WAAPI-driven animator (native element.animate, no
  * JavaScript animation loop) — which keeps the route's JS inside its
- * budget where the full motion/react entry does not (ADR 0002). The
+ * budget where the full motion/react entry does not (ADR 0002). The mini
+ * animator hands each keyframe name straight to element.animate, so only
+ * real CSS properties move: motion's `x` / `y` shorthands are silently
+ * ignored there, and every movement below is a `transform` keyframe. The
  * overlay paints in front of the content — fixed, pointer-events none,
  * aria-hidden — so snow and fireworks stay visible over the dark hero and
  * the cards without blocking a single click or reaching screen readers.
@@ -58,8 +61,8 @@ function getServerReducedMotion(): boolean {
   return true;
 }
 
-/** Deterministic PRNG (mulberry32) so flakes never re-randomize. */
-function rng(seed: number): () => number {
+/** Deterministic PRNG so flakes and bursts never re-randomize. */
+function mulberry32(seed: number): () => number {
   return () => {
     seed |= 0;
     seed = (seed + 0x6d2b79f5) | 0;
@@ -70,6 +73,8 @@ function rng(seed: number): () => number {
 }
 
 const FLAKE_COUNT = 14;
+const FLAKE_SEED = 20251201;
+const BURST_SEED = 20251231;
 
 interface Flake {
   readonly left: number; // vw
@@ -81,7 +86,7 @@ interface Flake {
 }
 
 function makeFlakes(): Flake[] {
-  const rand = rng(20251201);
+  const rand = mulberry32(FLAKE_SEED);
   return Array.from({ length: FLAKE_COUNT }, () => ({
     left: rand() * 100,
     size: 3 + rand() * 4,
@@ -92,18 +97,29 @@ function makeFlakes(): Flake[] {
   }));
 }
 
+interface Particle {
+  readonly angle: number; // rad
+  readonly distance: number; // px
+}
+
 interface Burst {
   readonly x: number; // vw origin
   readonly y: number; // vh origin
   readonly delay: number; // s before the first burst
   readonly repeatDelay: number; // s of quiet between bursts
-  readonly particles: readonly { angle: number; distance: number }[];
+  readonly particles: readonly Particle[];
+}
+
+/** One particle with the burst it belongs to, in render order. */
+interface BurstParticle {
+  readonly burst: Burst;
+  readonly particle: Particle;
 }
 
 const PARTICLES_PER_BURST = 12;
 
 function makeBursts(): Burst[] {
-  const rand = rng(20251231);
+  const rand = mulberry32(BURST_SEED);
   const origins = [
     { x: 18, y: 28, delay: 0.6, repeatDelay: 6 },
     { x: 76, y: 22, delay: 3.2, repeatDelay: 9 },
@@ -132,6 +148,15 @@ export function SeasonalEffects() {
   const [scope, animate] = useAnimate();
   const flakes = useMemo(() => makeFlakes(), []);
   const bursts = useMemo(() => makeBursts(), []);
+  // Flattened in the order the particles render, so the effect can pair
+  // each [data-particle] element with its data by index, as flakes do.
+  const particles = useMemo<BurstParticle[]>(
+    () =>
+      bursts.flatMap((burst) =>
+        burst.particles.map((particle) => ({ burst, particle })),
+      ),
+    [bursts],
+  );
 
   useEffect(() => {
     const root = scope.current as HTMLElement | null;
@@ -144,7 +169,15 @@ export function SeasonalEffects() {
         const flake = flakes[i];
         return animate(
           element,
-          { y: ["-5vh", "105vh"], x: ["0vw", `${flake.drift}vw`, "0vw"] },
+          {
+            // Three evenly spaced keyframes: the fall stays linear
+            // (-5 → 50 → 105 vh) while the sway peaks halfway down.
+            transform: [
+              "translate(0vw, -5vh)",
+              `translate(${flake.drift}vw, 50vh)`,
+              "translate(0vw, 105vh)",
+            ],
+          },
           {
             duration: flake.duration,
             delay: flake.delay,
@@ -158,15 +191,15 @@ export function SeasonalEffects() {
 
     const controls = Array.from(
       root.querySelectorAll<HTMLElement>("[data-particle]"),
-    ).map((element) => {
-      const burst = bursts[Number(element.dataset.burst ?? 0)];
-      const particle =
-        burst.particles[Number(element.dataset.particleIndex ?? 0)];
+    ).map((element, i) => {
+      const { burst, particle } = particles[i];
       return animate(
         element,
         {
-          x: [0, Math.cos(particle.angle) * particle.distance],
-          y: [0, Math.sin(particle.angle) * particle.distance],
+          transform: [
+            "translate(0px, 0px)",
+            `translate(${Math.cos(particle.angle) * particle.distance}px, ${Math.sin(particle.angle) * particle.distance}px)`,
+          ],
           opacity: [0, 1, 1, 0],
         },
         {
@@ -179,7 +212,7 @@ export function SeasonalEffects() {
       );
     });
     return () => controls.forEach((control) => control.stop());
-  }, [theme, reducedMotion, scope, animate, flakes, bursts]);
+  }, [theme, reducedMotion, scope, animate, flakes, particles]);
 
   if (theme === "regular" || reducedMotion) return null;
 
@@ -209,6 +242,10 @@ export function SeasonalEffects() {
                 height: flake.size,
                 borderRadius: "50%",
                 background: "white",
+                // A soft ink edge so a flake shows on the cream canvas as
+                // well as on the dark hero (#30); ink follows the theme.
+                boxShadow:
+                  "0 0 0 1px color-mix(in oklch, var(--color-ink) 30%, transparent), 0 0 3px color-mix(in oklch, var(--color-ink) 25%, transparent)",
                 opacity: flake.opacity,
               }}
             />
@@ -226,10 +263,11 @@ export function SeasonalEffects() {
                 <span
                   key={pi}
                   data-particle
-                  data-burst={bi}
-                  data-particle-index={pi}
                   style={{
                     position: "absolute",
+                    // Hidden until its burst's first frame: the animation
+                    // waits burst.delay seconds before it starts (#30).
+                    opacity: 0,
                     width: 4,
                     height: 4,
                     borderRadius: "50%",

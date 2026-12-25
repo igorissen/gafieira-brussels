@@ -5,7 +5,8 @@ Dec 31–Jan 2, a window that wraps the year boundary) next to the existing
 discovery campaigns. Themes are deliberately **not** new campaign values:
 campaigns swap copy and CTAs, themes restyle, and both can be active on the
 same day (Dec 21–25), so they get their own `html[data-theme]` attribute,
-windows and opt-out path, computed by the same inline pre-paint script.
+windows and opt-out — a separate "hide decorations" control with its own
+sessionStorage key (#30) — computed by the same inline pre-paint script.
 Decorative effects (snowfall, fireworks) come from the `motion` library —
 its mini entry's `useAnimate`, a WAAPI-driven animator (~4 KB gzip) —
 rendered after hydration, departing from the CSS-only architecture the rest

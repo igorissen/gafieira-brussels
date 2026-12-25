@@ -87,8 +87,15 @@ export const THEME_WINDOWS: readonly ThemeWindow[] = [
   { theme: "newyear", start: 1231, end: 102 },
 ];
 
-/** sessionStorage key for the per-tab, one-way opt-out (#6). */
+/** sessionStorage key for the per-tab, one-way campaign opt-out (#6). */
 export const SEASON_STORAGE_KEY = "gb.season";
+
+/**
+ * sessionStorage key for the per-tab, one-way theme opt-out (#30). Each axis
+ * keeps its own key: hiding the decorations leaves the campaign copy, and
+ * leaving the campaign keeps the decorations.
+ */
+export const THEME_STORAGE_KEY = "gb.theme";
 
 /** The custom event the opt-out control dispatches to leave summer (#6). */
 export const SEASON_OPTOUT_EVENT = "gb:season";
@@ -175,7 +182,7 @@ export function brusselsYMD(now: Date): number | null {
  * whose start exceeds its end wraps the year boundary (New Year:
  * 1231–102), so the day may match either end.
  */
-function dayInWindow(start: number, end: number, day: number): boolean {
+export function dayInWindow(start: number, end: number, day: number): boolean {
   return start <= end ? day >= start && day <= end : day >= start || day <= end;
 }
 

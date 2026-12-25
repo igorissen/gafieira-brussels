@@ -5,6 +5,7 @@ import {
   brusselsYMD,
   campaignAt,
   CAMPAIGNS,
+  dayInWindow,
   seasonFor,
   SUMMER_WINDOW,
   themeAt,
@@ -272,11 +273,9 @@ describe("themes and campaigns are independent axes", () => {
 describe("THEME_WINDOWS", () => {
   it("never overlaps two windows", () => {
     for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2029, 0, 1); t += 864e5) {
-      const mmdd = brusselsMMDD(new Date(t));
+      const mmdd = brusselsMMDD(new Date(t)) ?? 0;
       const matches = THEME_WINDOWS.filter((w) =>
-        w.start <= w.end
-          ? (mmdd ?? 0) >= w.start && (mmdd ?? 0) <= w.end
-          : (mmdd ?? 0) >= w.start || (mmdd ?? 0) <= w.end,
+        dayInWindow(w.start, w.end, mmdd),
       );
       expect(matches.length, String(mmdd)).toBeLessThanOrEqual(1);
     }

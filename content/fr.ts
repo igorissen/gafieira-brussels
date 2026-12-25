@@ -24,6 +24,9 @@ export const fr = {
     text: "Vous préférez simplement des informations sur les cours ?",
     link: "Informations sur les cours",
   },
+  themeOptout: {
+    button: "Masquer les décorations",
+  },
   hero: {
     title: "Samba de Gafieira à Bruxelles",
     sub: "la danse de couple brésilienne, élégante et joyeuse.",

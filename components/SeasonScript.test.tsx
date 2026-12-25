@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import budgets from "../budgets.json";
 import { getDictionary } from "../content/dictionary";
 import {
   CAMPAIGNS,
   SEASON_STORAGE_KEY,
   SUMMER_WINDOW,
+  THEME_STORAGE_KEY,
   THEME_WINDOWS,
 } from "../content/season";
 import type { SeasonalSlot } from "../content/types";
@@ -18,14 +20,9 @@ import { SeasonScript } from "./SeasonScript";
  * sessionStorage, real CSS, the opt-out click) is covered by the Playwright
  * spec in tests/seasonal.spec.ts.
  *
- * The inline byte ceiling was raised from 2048 to 2560 in the seasonal
- * themes slice: the theme axis (windows, wrap-around comparison, the
- * data-theme attribute and its opt-out reset) costs ~400 raw bytes. The
- * same ceiling lives in scripts/check-budget.mjs and budgets.json.
+ * The inline byte ceiling is read from budgets.json, the file
+ * scripts/check-budget.mjs enforces, so the two cannot drift.
  */
-
-/** The inline script's raw-byte ceiling, mirrored in check-budget.mjs. */
-const INLINE_SEASON_CEILING = 2560;
 
 const SLOTS: readonly SeasonalSlot[] = [
   "cta.header",
@@ -115,13 +112,13 @@ describe("SeasonScript", () => {
   it("FR script stays within the inline byte budget (raw bytes)", () => {
     const script = extractScript("fr");
     const bytes = new TextEncoder().encode(script).length;
-    expect(bytes).toBeLessThan(INLINE_SEASON_CEILING);
+    expect(bytes).toBeLessThan(budgets.routes["/"].inlineSeasonBytes.fail);
   });
 
   it("EN script stays within the inline byte budget (raw bytes)", () => {
     const script = extractScript("en");
     const bytes = new TextEncoder().encode(script).length;
-    expect(bytes).toBeLessThan(INLINE_SEASON_CEILING);
+    expect(bytes).toBeLessThan(budgets.routes["/en/"].inlineSeasonBytes.fail);
   });
 
   it("the script sets data-season on the html element", () => {
@@ -131,18 +128,14 @@ describe("SeasonScript", () => {
 
   it("the script sets data-theme on the html element", () => {
     const script = extractScript("fr");
-    expect(script).toContain('setAttribute("data-theme",t)');
+    expect(script).toContain('setAttribute("data-theme"');
   });
 
-  it("the opt-out resets data-theme as well as data-season", () => {
+  it("serializes one storage key per axis (#30)", () => {
     const script = extractScript("fr");
-    expect(script).toContain('setAttribute("data-theme","regular")');
-  });
-
-  it("the script handles theme windows that wrap the year boundary", () => {
-    const script = extractScript("fr");
-    // start <= end ? inside : either end matches (New Year 1231 → 102)
-    expect(script).toContain("w[0]<=w[1]?");
+    expect(SEASON_STORAGE_KEY).not.toBe(THEME_STORAGE_KEY);
+    expect(script).toContain(JSON.stringify(SEASON_STORAGE_KEY));
+    expect(script).toContain(JSON.stringify(THEME_STORAGE_KEY));
   });
 
   it("the script reads sessionStorage for the opt-out", () => {
@@ -159,6 +152,7 @@ describe("SeasonScript", () => {
     const script = extractScript("fr");
     expect(script).toContain("addEventListener");
     expect(script).toContain("[data-optout] button");
+    expect(script).toContain("[data-theme-optout] button");
   });
 
   it("the script moves focus to the hero h1 on opt-out", () => {

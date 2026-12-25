@@ -16,7 +16,7 @@ export type Season = "regular" | Campaign;
  * A seasonal theme (see GLOSSARY.md): a span of days during which the site
  * wears a fixed visual dressing — a palette plus an effect — instead of its
  * regular look. Independent of a **Discovery campaign**: both can be active
- * on the same day, and the visitor's opt-out leaves both.
+ * on the same day, and each has its own opt-out (#30).
  */
 export type ThemeName = "christmas" | "newyear";
 
@@ -59,6 +59,11 @@ export interface NavCopy {
 export interface OptoutCopy {
   text: string;
   link: string;
+}
+
+/** The theme opt-out (#30): one button that hides the decorations. */
+export interface ThemeOptoutCopy {
+  button: string;
 }
 
 export interface HeroCopy {
@@ -157,6 +162,7 @@ export interface Dictionary {
   localeToggle: LocaleToggleCopy;
   nav: NavCopy;
   optout: OptoutCopy;
+  themeOptout: ThemeOptoutCopy;
   hero: HeroCopy;
   danse: DanseCopy;
   prof: ProfCopy;

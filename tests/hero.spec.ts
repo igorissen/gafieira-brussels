@@ -103,11 +103,12 @@ for (const locale of LOCALES) {
 
     test("reveals the staggered copy on load", async ({ page }) => {
       await page.goto(locale.path);
-      // The opt-out node is display:none until the seasonal slice, so the
-      // observer never sees it intersect; the four visible children reveal.
+      // The two opt-out nodes (campaign #6, theme #30) are display:none
+      // outside their windows, so the observer may never see them
+      // intersect; every other child reveals.
       await expect(
         page.locator(
-          "#accueil [data-reveal]:not([data-optout]):not(.is-revealed)",
+          "#accueil [data-reveal]:not([data-optout]):not([data-theme-optout]):not(.is-revealed)",
         ),
       ).toHaveCount(0);
     });

@@ -44,16 +44,22 @@ describe("Hero", () => {
     expect(html).toContain("<button");
   });
 
-  it("staggers the reveal down the content column (0/80/160/240/320 ms)", () => {
+  it("carries the theme opt-out button, hidden by CSS until a theme is active (#30)", () => {
+    expect(html).toContain("data-theme-optout");
+    expect(html).toContain(fr.themeOptout.button);
+  });
+
+  it("staggers the reveal down the content column (0/80/160/240/320/400 ms)", () => {
     for (const delay of [
       "[--d:80ms]",
       "[--d:160ms]",
       "[--d:240ms]",
       "[--d:320ms]",
+      "[--d:400ms]",
     ]) {
       expect(html).toContain(delay);
     }
-    expect(html.match(/data-reveal/g)).toHaveLength(5);
+    expect(html.match(/data-reveal/g)).toHaveLength(6);
   });
 
   it("renders the English copy from the English dictionary", () => {
