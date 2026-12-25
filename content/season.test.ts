@@ -7,6 +7,9 @@ import {
   CAMPAIGNS,
   seasonFor,
   SUMMER_WINDOW,
+  themeAt,
+  themeFor,
+  THEME_WINDOWS,
 } from "./season";
 
 /*
@@ -184,5 +187,98 @@ describe("CAMPAIGNS", () => {
 
   it("returns null for an invalid date", () => {
     expect(campaignAt(new Date(NaN))).toBeNull();
+  });
+});
+
+describe("themeFor — the Christmas window (Brussels time)", () => {
+  // Brussels is UTC+1 in winter.
+  it("Nov 30 23:59 Brussels → regular", () => {
+    expect(themeFor(new Date("2027-11-30T22:59:00Z"), false)).toBe("regular");
+  });
+
+  it("Dec 1 00:00 Brussels → christmas", () => {
+    expect(themeFor(new Date("2027-11-30T23:00:00Z"), false)).toBe("christmas");
+  });
+
+  it("Dec 25 23:59 Brussels → christmas", () => {
+    expect(themeFor(new Date("2027-12-25T22:59:00Z"), false)).toBe("christmas");
+  });
+
+  it("Dec 26 00:00 Brussels → regular (the gap is deliberate)", () => {
+    expect(themeFor(new Date("2027-12-25T23:00:00Z"), false)).toBe("regular");
+  });
+
+  it("optedOut=true inside the window → regular", () => {
+    expect(themeFor(new Date("2027-12-15T11:00:00Z"), true)).toBe("regular");
+  });
+
+  it("a New York visitor at Dec 1 00:30 Brussels → christmas", () => {
+    // 2027-11-30T23:30:00Z = Dec 1 00:30 Brussels = Nov 30 18:30 New York
+    expect(themeFor(new Date("2027-11-30T23:30:00Z"), false)).toBe("christmas");
+  });
+});
+
+describe("themeFor — the New Year window wraps the year boundary", () => {
+  it("Dec 30 12:00 Brussels → regular (still the gap)", () => {
+    expect(themeFor(new Date("2027-12-30T11:00:00Z"), false)).toBe("regular");
+  });
+
+  it("Dec 31 00:00 Brussels → newyear", () => {
+    expect(themeFor(new Date("2027-12-30T23:00:00Z"), false)).toBe("newyear");
+  });
+
+  it("Jan 1 12:00 Brussels → newyear", () => {
+    expect(themeFor(new Date("2028-01-01T11:00:00Z"), false)).toBe("newyear");
+  });
+
+  it("Jan 2 23:59 Brussels → newyear", () => {
+    expect(themeFor(new Date("2028-01-02T22:59:00Z"), false)).toBe("newyear");
+  });
+
+  it("Jan 3 00:00 Brussels → regular", () => {
+    expect(themeFor(new Date("2028-01-02T23:00:00Z"), false)).toBe("regular");
+  });
+
+  it("an invalid date fails closed to regular", () => {
+    expect(themeFor(new Date(NaN), false)).toBe("regular");
+  });
+
+  it("themeAt returns null for an invalid date", () => {
+    expect(themeAt(new Date(NaN))).toBeNull();
+  });
+});
+
+describe("themes and campaigns are independent axes", () => {
+  it("Dec 22 2026: january2027 campaign and christmas theme together", () => {
+    // 2026-12-22 12:00 Brussels = 2026-12-22T11:00:00Z
+    const now = new Date("2026-12-22T11:00:00Z");
+    expect(seasonFor(now, false)).toBe("january2027");
+    expect(themeFor(now, false)).toBe("christmas");
+  });
+
+  it("Dec 15 2026: christmas theme with no campaign", () => {
+    const now = new Date("2026-12-15T11:00:00Z");
+    expect(seasonFor(now, false)).toBe("regular");
+    expect(themeFor(now, false)).toBe("christmas");
+  });
+
+  it("Jul 15 2027: summer campaign with no theme", () => {
+    const now = new Date("2027-07-15T10:00:00Z");
+    expect(seasonFor(now, false)).toBe("summer");
+    expect(themeFor(now, false)).toBe("regular");
+  });
+});
+
+describe("THEME_WINDOWS", () => {
+  it("never overlaps two windows", () => {
+    for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2029, 0, 1); t += 864e5) {
+      const mmdd = brusselsMMDD(new Date(t));
+      const matches = THEME_WINDOWS.filter((w) =>
+        w.start <= w.end
+          ? (mmdd ?? 0) >= w.start && (mmdd ?? 0) <= w.end
+          : (mmdd ?? 0) >= w.start || (mmdd ?? 0) <= w.end,
+      );
+      expect(matches.length, String(mmdd)).toBeLessThanOrEqual(1);
+    }
   });
 });

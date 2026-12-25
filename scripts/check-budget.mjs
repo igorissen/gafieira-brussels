@@ -10,8 +10,9 @@
  * Re-baselined in the app-shell slice (#18): the JS fail line is the measured
  * value + 20 KB and the warn line sits at the measured value, so any growth
  * warns and 20 KB of growth fails the PR. CSS keeps #11's fixed 30 KiB gzip
- * ceiling. The inline seasonal script's 2 KB raw-byte rule (#6, #25) is
- * checked separately below — it is inline, so gzip is irrelevant.
+ * ceiling. The inline seasonal script's raw-byte rule (#6, #25; raised from
+ * 2048 to 2560 in the seasonal-themes slice) is checked separately below —
+ * it is inline, so gzip is irrelevant.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,7 +24,10 @@ const BUDGETS_FILE = join(ROOT, "budgets.json");
 
 const JS_SLACK = 20 * 1024; // measured + 20 KB fails (#11, re-baselined in #18)
 const CSS_CEILING = 30 * 1024; // fixed 30 KiB gzip (#11)
-const INLINE_SEASON_CEILING = 2048; // 2 KB raw bytes (#6, #25)
+// Raw-byte ceiling for the inline seasonal script. Raised from 2048 (#6, #25)
+// to 2560 in the seasonal-themes slice: the theme axis (windows, the
+// wrap-around comparison, data-theme and its opt-out reset) costs ~400 bytes.
+const INLINE_SEASON_CEILING = 2560;
 
 const ROUTES = {
   "/": "index.html",
@@ -106,7 +110,8 @@ if (update) {
       "warn above the measured value, fail above measured + 20 KB. " +
       "CSS per route, gzip: fail above the fixed 30 KiB ceiling. " +
       "Raise a number only in a PR that states why in this file's history. " +
-      "The inline seasonal script (#6, #25) has a fixed 2 KB raw-byte ceiling.",
+      "The inline seasonal script (#6, #25) has a fixed 2560 raw-byte ceiling " +
+      "(raised from 2048 in the seasonal-themes slice for the theme axis).",
     routes: {},
   };
   for (const [route, values] of Object.entries(measured)) {

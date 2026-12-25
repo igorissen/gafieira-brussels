@@ -5,6 +5,7 @@ import {
   CAMPAIGNS,
   SEASON_STORAGE_KEY,
   SUMMER_WINDOW,
+  THEME_WINDOWS,
 } from "../content/season";
 import type { SeasonalSlot } from "../content/types";
 import { SeasonScript } from "./SeasonScript";
@@ -16,7 +17,15 @@ import { SeasonScript } from "./SeasonScript";
  * tests import, so they cannot drift. Runtime behaviour (real Intl, real
  * sessionStorage, real CSS, the opt-out click) is covered by the Playwright
  * spec in tests/seasonal.spec.ts.
+ *
+ * The inline byte ceiling was raised from 2048 to 2560 in the seasonal
+ * themes slice: the theme axis (windows, wrap-around comparison, the
+ * data-theme attribute and its opt-out reset) costs ~400 raw bytes. The
+ * same ceiling lives in scripts/check-budget.mjs and budgets.json.
  */
+
+/** The inline script's raw-byte ceiling, mirrored in check-budget.mjs. */
+const INLINE_SEASON_CEILING = 2560;
 
 const SLOTS: readonly SeasonalSlot[] = [
   "cta.header",
@@ -51,6 +60,15 @@ describe("SeasonScript", () => {
       );
     }
     expect(script).toContain(JSON.stringify(SUMMER_WINDOW.timeZone));
+  });
+
+  it("serializes every theme window from content/season.ts — no date literals", () => {
+    const script = extractScript("fr");
+    for (const w of THEME_WINDOWS) {
+      expect(script).toContain(
+        `[${w.start},${w.end},${JSON.stringify(w.theme)}]`,
+      );
+    }
   });
 
   it("serializes the January strings that differ from summer, once", () => {
@@ -94,21 +112,37 @@ describe("SeasonScript", () => {
     }
   });
 
-  it("FR script stays within the 2 KB inline budget (raw bytes)", () => {
+  it("FR script stays within the inline byte budget (raw bytes)", () => {
     const script = extractScript("fr");
     const bytes = new TextEncoder().encode(script).length;
-    expect(bytes).toBeLessThan(2048);
+    expect(bytes).toBeLessThan(INLINE_SEASON_CEILING);
   });
 
-  it("EN script stays within the 2 KB inline budget (raw bytes)", () => {
+  it("EN script stays within the inline byte budget (raw bytes)", () => {
     const script = extractScript("en");
     const bytes = new TextEncoder().encode(script).length;
-    expect(bytes).toBeLessThan(2048);
+    expect(bytes).toBeLessThan(INLINE_SEASON_CEILING);
   });
 
   it("the script sets data-season on the html element", () => {
     const script = extractScript("fr");
     expect(script).toContain('setAttribute("data-season"');
+  });
+
+  it("the script sets data-theme on the html element", () => {
+    const script = extractScript("fr");
+    expect(script).toContain('setAttribute("data-theme",t)');
+  });
+
+  it("the opt-out resets data-theme as well as data-season", () => {
+    const script = extractScript("fr");
+    expect(script).toContain('setAttribute("data-theme","regular")');
+  });
+
+  it("the script handles theme windows that wrap the year boundary", () => {
+    const script = extractScript("fr");
+    // start <= end ? inside : either end matches (New Year 1231 → 102)
+    expect(script).toContain("w[0]<=w[1]?");
   });
 
   it("the script reads sessionStorage for the opt-out", () => {

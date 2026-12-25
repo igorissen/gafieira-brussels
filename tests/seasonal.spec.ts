@@ -406,3 +406,165 @@ for (const locale of LOCALES) {
     });
   });
 }
+
+/*
+ * The seasonal themes (ADR 0002): the data-theme boundaries, the effects
+ * overlay, co-existence with a campaign, the opt-out undressing the site,
+ * and reduced motion. Brussels is UTC+1 in winter; the UTC timestamps
+ * below are the exact boundary instants.
+ *
+ *   Dec 1  00:00 Brussels 2027 = 2027-11-30T23:00:00Z → christmas
+ *   Dec 26 00:00 Brussels 2027 = 2027-12-25T23:00:00Z → regular (the gap)
+ *   Dec 31 00:00 Brussels 2027 = 2027-12-30T23:00:00Z → newyear
+ *   Jan 2  23:59 Brussels 2028 = 2028-01-02T22:59:00Z → newyear
+ *   Jan 3  00:00 Brussels 2028 = 2028-01-02T23:00:00Z → regular
+ */
+for (const locale of LOCALES) {
+  test.describe(`seasonal themes ${locale.path}`, () => {
+    test("Dec 1 00:00 Brussels → christmas: theme set, snow falls, opt-out visible without a campaign", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      await page.clock.setFixedTime(new Date("2027-11-30T23:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "christmas",
+      );
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "regular",
+      );
+      // The opt-out appears on a theme-only day (no campaign active).
+      await expect(page.locator("[data-optout]")).toBeVisible();
+      // The effects overlay mounts after hydration.
+      await expect(page.locator("[data-seasonal-effects]")).toHaveAttribute(
+        "data-seasonal-effects",
+        "christmas",
+      );
+      expect(errors).toEqual([]);
+    });
+
+    test("Dec 26 00:00 Brussels → the gap: regular theme, no effects, opt-out hidden", async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date("2027-12-25T23:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "regular",
+      );
+      await expect(page.locator("[data-optout]")).toBeHidden();
+      await expect(page.locator("[data-seasonal-effects]")).toHaveCount(0);
+    });
+
+    test("Dec 31 00:00 Brussels → newyear: theme set, fireworks burst", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      await page.clock.setFixedTime(new Date("2027-12-30T23:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "newyear",
+      );
+      await expect(page.locator("[data-seasonal-effects]")).toHaveAttribute(
+        "data-seasonal-effects",
+        "newyear",
+      );
+      expect(errors).toEqual([]);
+    });
+
+    test("Jan 2 23:59 Brussels → newyear still on", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2028-01-02T22:59:00Z"));
+      await page.goto(locale.path);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "newyear",
+      );
+    });
+
+    test("Jan 3 00:00 Brussels → regular, effects gone", async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2028-01-02T23:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "regular",
+      );
+      await expect(page.locator("[data-seasonal-effects]")).toHaveCount(0);
+    });
+
+    test("Dec 22 2026 → the January campaign and the christmas theme co-exist", async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date("2026-12-22T11:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "january2027",
+      );
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "christmas",
+      );
+      await expectSeason(page, locale, "january2027");
+      await expect(page.locator("[data-seasonal-effects]")).toHaveAttribute(
+        "data-seasonal-effects",
+        "christmas",
+      );
+    });
+
+    test("opt-out on a theme day undresses the site and stops the effects", async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      // Dec 15 2027: christmas theme, no campaign.
+      await page.clock.setFixedTime(new Date("2027-12-15T11:00:00Z"));
+      await page.goto(locale.path);
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "christmas",
+      );
+      await expect(page.locator("[data-seasonal-effects]")).toHaveAttribute(
+        "data-seasonal-effects",
+        "christmas",
+      );
+
+      await page.locator("[data-optout] button").click();
+
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        "regular",
+      );
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-season",
+        "regular",
+      );
+      await expect(page.locator("[data-seasonal-effects]")).toHaveCount(0);
+      await expect(page.locator("[data-optout]")).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+
+    test("reduced motion: the theme dresses the palette but no effects mount", async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ reducedMotion: "reduce" });
+      const rmPage = await context.newPage();
+      await rmPage.clock.setFixedTime(new Date("2027-12-15T11:00:00Z"));
+      await rmPage.goto(locale.path);
+
+      await expect(rmPage.locator("html")).toHaveAttribute(
+        "data-theme",
+        "christmas",
+      );
+      await expect(rmPage.locator("[data-seasonal-effects]")).toHaveCount(0);
+      await context.close();
+    });
+  });
+}

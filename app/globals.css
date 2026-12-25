@@ -81,6 +81,43 @@
     scroll-padding-top: calc(var(--spacing-header) + 12px);
   }
 
+  /*
+   * Seasonal themes (see GLOSSARY.md): token overrides keyed off
+   * html[data-theme], which only the SeasonScript sets — a no-JS visitor
+   * never sees a theme, and the opt-out click (which resets data-theme)
+   * undresses the site instantly. The canvas stays cream in both themes;
+   * ink, muted, line and the accent family shift.
+   *
+   * Contrast, verified by computation (WCAG relative luminance):
+   * - accent-text on canvas / surface: christmas 4.56 / 4.90, newyear
+   *   4.79 / 5.15 — both clear the AA 4.5:1 axe gate (#26).
+   * - button labels are ink on accent (Button.tsx): christmas pine on
+   *   red 4.66, newyear navy on gold 7.30 in the default state; the
+   *   hover/active fills step down like the regular palette does.
+   * - body text (ink on canvas): christmas 11.51, newyear 12.65.
+   */
+  html[data-theme="christmas"] {
+    --color-ink: oklch(0.3 0.055 152);
+    --color-muted: oklch(0.47 0.025 152);
+    --color-line: oklch(0.89 0.02 152);
+    --color-accent: oklch(0.7 0.16 27);
+    --color-accent-strong: oklch(0.62 0.17 27);
+    --color-accent-deep: oklch(0.54 0.18 27);
+    --color-accent-text: oklch(0.55 0.17 27);
+    --shadow-card: 0 22px 44px -26px oklch(0.3 0.055 152 / 0.35);
+  }
+
+  html[data-theme="newyear"] {
+    --color-ink: oklch(0.28 0.06 262);
+    --color-muted: oklch(0.47 0.025 262);
+    --color-line: oklch(0.89 0.02 262);
+    --color-accent: oklch(0.78 0.13 90);
+    --color-accent-strong: oklch(0.7 0.13 90);
+    --color-accent-deep: oklch(0.62 0.12 90);
+    --color-accent-text: oklch(0.52 0.1 85);
+    --shadow-card: 0 22px 44px -26px oklch(0.28 0.06 262 / 0.35);
+  }
+
   body {
     font-family: var(--font-body);
     font-size: 1rem;
@@ -140,9 +177,11 @@
 
   /*
    * The seasonal opt-out (#6, #25): visibility is CSS-driven off
-   * html[data-season], which only the SeasonScript sets — so the control
-   * is hidden until then, and never toggled via a `hidden` attribute (no
-   * hydration mismatch; a no-JS visitor never sees it). No display utility
+   * html[data-season] and html[data-theme], which only the SeasonScript
+   * sets — so the control is hidden until then, and never toggled via a
+   * `hidden` attribute (no hydration mismatch; a no-JS visitor never sees
+   * it). It appears when a campaign is active (data-season) or a theme is
+   * (data-theme), because the one opt-out leaves both. No display utility
    * may sit on the element itself: the utilities layer outranks this
    * base-layer rule.
    */
@@ -150,7 +189,8 @@
     display: none;
   }
 
-  html[data-season]:not([data-season="regular"]) [data-optout] {
+  html[data-season]:not([data-season="regular"]) [data-optout],
+  html[data-theme]:not([data-theme="regular"]) [data-optout] {
     display: flex;
   }
 }

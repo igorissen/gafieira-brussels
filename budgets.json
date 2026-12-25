@@ -1,5 +1,5 @@
 {
-  "_comment": "Performance budget (#11), re-baselined in the app-shell slice (#18). JS per route, gzip, summed from the scripts the exported HTML references: warn above the measured value, fail above measured + 20 KB. CSS per route, gzip: fail above the fixed 30 KiB ceiling. Raise a number only in a PR that states why in this file's history. The inline seasonal script (#6, #25) has a fixed 2 KB raw-byte ceiling. Note: the JS warn line has been tripped since #23 (calendar, +3,237 B) — re-baselining is flagged for the human, not done here.",
+  "_comment": "Performance budget (#11), re-baselined in the app-shell slice (#18). JS per route, gzip, summed from the scripts the exported HTML references: warn above the measured value, fail above measured + 20 KB. CSS per route, gzip: fail above the fixed 30 KiB ceiling. Raise a number only in a PR that states why in this file's history. The inline seasonal script (#6, #25) has a fixed 2560 raw-byte ceiling, raised from 2048 in the seasonal-themes PR: the theme axis (windows, wrap-around comparison, data-theme and its opt-out reset) costs ~400 raw bytes. Note: the JS warn line has been tripped since #23 (calendar, +3,237 B) — re-baselining is flagged for the human, not done here.",
   "routes": {
     "/": {
       "jsGzipBytes": {
@@ -12,8 +12,8 @@
         "fail": 30720
       },
       "inlineSeasonBytes": {
-        "measured": 1823,
-        "fail": 2048
+        "measured": 2225,
+        "fail": 2560
       }
     },
     "/en/": {
@@ -27,8 +27,8 @@
         "fail": 30720
       },
       "inlineSeasonBytes": {
-        "measured": 1769,
-        "fail": 2048
+        "measured": 2155,
+        "fail": 2560
       }
     }
   }

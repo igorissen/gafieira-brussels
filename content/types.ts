@@ -12,6 +12,17 @@ export type Campaign = "summer" | "january2027";
 /** The copy variant on screen: the regular strings, or a campaign's. */
 export type Season = "regular" | Campaign;
 
+/**
+ * A seasonal theme (see GLOSSARY.md): a span of days during which the site
+ * wears a fixed visual dressing — a palette plus an effect — instead of its
+ * regular look. Independent of a **Discovery campaign**: both can be active
+ * on the same day, and the visitor's opt-out leaves both.
+ */
+export type ThemeName = "christmas" | "newyear";
+
+/** The visual variant on screen: the regular look, or a theme's. */
+export type Theme = "regular" | ThemeName;
+
 /** A copy position whose text is swapped before paint, in summer. */
 export type SeasonalSlot =
   "cta.header" | "hero.subhead" | "cta.hero" | "lieux.note" | "contact.intro";
