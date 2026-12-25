@@ -7,8 +7,10 @@
  *
  * Raw CSS on purpose (#9): gradients, absolute filling and child colour
  * inheritance are what utilities cannot express. Colours read the theme
- * variables; the navy stops are written as oklch with alpha, the same
- * substitution SiteHeader.module.css makes for the header scrim.
+ * variables; the navy stops mix --color-navy with transparent, the same
+ * substitution SiteHeader.module.css makes for the header scrim, so a
+ * seasonal theme (#30) tints the scrims with its own ink. In the regular
+ * palette the mix resolves to exactly the old oklch-with-alpha stops.
  */
 
 .img {
@@ -29,10 +31,10 @@
 .scrimHero {
   background: linear-gradient(
     to top,
-    oklch(0.2822 0.1124 -83.57 / 0.78) 0%,
-    oklch(0.2822 0.1124 -83.57 / 0.42) 38%,
-    oklch(0.2822 0.1124 -83.57 / 0.22) 72%,
-    oklch(0.2822 0.1124 -83.57 / 0.3) 100%
+    color-mix(in oklch, var(--color-navy) 78%, transparent) 0%,
+    color-mix(in oklch, var(--color-navy) 42%, transparent) 38%,
+    color-mix(in oklch, var(--color-navy) 22%, transparent) 72%,
+    color-mix(in oklch, var(--color-navy) 30%, transparent) 100%
   );
 }
 
@@ -41,9 +43,9 @@
 .scrimContact {
   background: linear-gradient(
     to top,
-    oklch(0.2822 0.1124 -83.57 / 0.88) 0%,
-    oklch(0.2822 0.1124 -83.57 / 0.74) 45%,
-    oklch(0.2822 0.1124 -83.57 / 0.62) 100%
+    color-mix(in oklch, var(--color-navy) 88%, transparent) 0%,
+    color-mix(in oklch, var(--color-navy) 74%, transparent) 45%,
+    color-mix(in oklch, var(--color-navy) 62%, transparent) 100%
   );
 }
 

@@ -599,6 +599,36 @@ for (const locale of LOCALES) {
       ).toBeNull();
     });
 
+    test("the header and hero scrims follow the theme colours, and the theme opt-out restores navy", async ({
+      page,
+    }) => {
+      const scrims = () =>
+        page.evaluate(() => {
+          const header = document.querySelector("header");
+          const hero = document.querySelector("#accueil > div[aria-hidden]");
+          if (!header || !hero) throw new Error("header or hero scrim missing");
+          return [
+            getComputedStyle(header).backgroundImage,
+            getComputedStyle(hero).backgroundImage,
+          ];
+        });
+
+      // Dec 15 2027: christmas theme, page at the top (header over the hero).
+      await page.clock.setFixedTime(new Date("2027-12-15T11:00:00Z"));
+      await page.goto(locale.path);
+      await expectTheme(page, "christmas");
+      const themed = await scrims();
+
+      await page.locator("[data-theme-optout] button").click();
+      await expectTheme(page, "regular");
+      const regular = await scrims();
+
+      for (let i = 0; i < 2; i++) {
+        expect(themed[i]).toContain("gradient");
+        expect(themed[i]).not.toBe(regular[i]);
+      }
+    });
+
     test("the snow falls and the fireworks spread: transforms change over time", async ({
       page,
     }) => {
